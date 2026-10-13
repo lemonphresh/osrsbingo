@@ -65,6 +65,8 @@ import AdminBuffManager from './GRAdminGiveBuff';
 import GPSplitCalculatorModal from './GPSplitCalculatorModal';
 import UnverifiedMembersModal from './UnverifiedMembersModal';
 import { getUnverifiedMemberGroups } from './unverifiedMembers';
+import DiscordChannelCheckModal from './DiscordChannelCheckModal';
+import InnRefundModal from './InnRefundModal';
 
 const AdminQuickActionsPanel = ({
   event,
@@ -1023,103 +1025,12 @@ const AdminQuickActionsPanel = ({
         count={stats.unverified}
       />
 
-      {/* Discord Channel Check Modal */}
-      <Modal
+      <DiscordChannelCheckModal
         isOpen={isChannelCheckOpen}
         onClose={onChannelCheckClose}
-        scrollBehavior="inside"
-        size="lg"
-      >
-        <ModalOverlay />
-        <ModalContent bg="gray.800" color="white">
-          <ModalHeader pb={2}>
-            <HStack spacing={2}>
-              <Icon as={FaDiscord} color="blue.400" />
-              <Text>Discord Channel Check</Text>
-            </HStack>
-            <Text fontSize="xs" fontWeight="normal" color="gray.400" mt={1}>
-              Channels in this guild whose topic contains the event ID.
-            </Text>
-          </ModalHeader>
-          <ModalCloseButton />
-          <ModalBody pb={6}>
-            {channelCheckLoading ? (
-              <VStack py={6} spacing={2}>
-                <Icon as={FaDiscord} boxSize={8} color="blue.400" />
-                <Text color="gray.400" fontSize="sm">
-                  Querying Discord…
-                </Text>
-              </VStack>
-            ) : !channelCheckData ? (
-              <Text color="gray.500" fontSize="sm">
-                No data yet.
-              </Text>
-            ) : !channelCheckData.checkDiscordChannels.success ? (
-              <Box
-                p={3}
-                bg="red.900"
-                borderRadius="md"
-                borderLeft="3px solid"
-                borderLeftColor="red.400"
-              >
-                <Text fontSize="sm" color="red.200">
-                  {channelCheckData.checkDiscordChannels.error || 'Unknown error'}
-                </Text>
-              </Box>
-            ) : (
-              <VStack align="stretch" spacing={4}>
-                {/* Summary */}
-                <Badge colorScheme="blue" fontSize="sm" px={2} py={1} alignSelf="start">
-                  {channelCheckData.checkDiscordChannels.eventChannels?.length ?? 0} channels found
-                </Badge>
-
-                {/* Channel list */}
-                {channelCheckData.checkDiscordChannels.eventChannels?.length === 0 ? (
-                  <Box p={3} bg="gray.700" borderRadius="md">
-                    <Text fontSize="sm" color="gray.400">
-                      No channels found with the event ID in their topic.
-                    </Text>
-                  </Box>
-                ) : (
-                  <VStack align="stretch" spacing={2}>
-                    <Text
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="gray.400"
-                      textTransform="uppercase"
-                      letterSpacing="wide"
-                    >
-                      Channels
-                    </Text>
-                    {channelCheckData.checkDiscordChannels.eventChannels.map((ch) => (
-                      <Box
-                        key={ch.channelId}
-                        p={3}
-                        bg="gray.700"
-                        borderRadius="md"
-                        borderLeft="3px solid"
-                        borderLeftColor="blue.400"
-                      >
-                        <HStack spacing={2}>
-                          <Icon as={FaDiscord} color="blue.400" boxSize={3} />
-                          <Text fontSize="sm" fontWeight="semibold">
-                            #{ch.channelName}
-                          </Text>
-                        </HStack>
-                        {ch.topic && (
-                          <Text fontSize="xs" color="gray.400" mt={1} fontFamily="mono">
-                            {ch.topic}
-                          </Text>
-                        )}
-                      </Box>
-                    ))}
-                  </VStack>
-                )}
-              </VStack>
-            )}
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+        loading={channelCheckLoading}
+        data={channelCheckData}
+      />
       {/* Move History Modal */}
       <Modal
         isOpen={isMoveHistoryOpen}
@@ -1965,151 +1876,15 @@ const AdminQuickActionsPanel = ({
       </Modal>
       {gpSplitModal}
 
-      {/* Inn Refund Modal */}
-      <Modal
+      <InnRefundModal
         isOpen={isInnRefundOpen}
         onClose={onInnRefundClose}
-        scrollBehavior="inside"
-        size="lg"
-      >
-        <ModalOverlay />
-        <ModalContent bg="gray.800" color="white">
-          <ModalHeader pb={2}>
-            <HStack spacing={2}>
-              <Icon as={FaKey} color="orange.400" />
-              <Text>Refund Inn Purchase</Text>
-            </HStack>
-            <Text fontSize="xs" fontWeight="normal" color="gray.400" mt={1}>
-              Restores keys and GP to the team and removes any buffs granted. Cannot be undone.
-            </Text>
-          </ModalHeader>
-          <ModalCloseButton />
-          <ModalBody pb={6}>
-            {(() => {
-              const nodes = event?.nodes || [];
-              const fmtGp = (gp) => {
-                const n = Number(gp);
-                if (!n) return '0 gp';
-                if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M gp`;
-                if (n >= 1_000) return `${Math.round(n / 1_000)}K gp`;
-                return `${n} gp`;
-              };
-              const keyColorScheme = {
-                bronze: 'orange', silver: 'gray', gold: 'yellow',
-                green: 'green', blue: 'blue', red: 'red', purple: 'purple',
-              };
-
-              const allTransactions = teams.flatMap((team) =>
-                (team.innTransactions || []).map((tx) => ({ team, tx }))
-              );
-
-              if (allTransactions.length === 0) {
-                return (
-                  <Text color="gray.500" fontSize="sm" textAlign="center" py={8}>
-                    No inn purchases to refund.
-                  </Text>
-                );
-              }
-
-              // Group by team
-              const byTeam = {};
-              allTransactions.forEach(({ team, tx }) => {
-                if (!byTeam[team.teamId]) byTeam[team.teamId] = { team, txs: [] };
-                byTeam[team.teamId].txs.push(tx);
-              });
-
-              return (
-                <VStack align="stretch" spacing={4}>
-                  {Object.values(byTeam).map(({ team, txs }) => (
-                    <Box key={team.teamId}>
-                      <HStack mb={2} spacing={2}>
-                        <Icon as={FaUsers} color="orange.400" boxSize={3} />
-                        <Text
-                          fontSize="xs"
-                          fontWeight="semibold"
-                          color="orange.300"
-                          textTransform="uppercase"
-                          letterSpacing="wide"
-                        >
-                          {team.teamName}
-                        </Text>
-                        <Badge colorScheme="orange" fontSize="xs" variant="subtle">
-                          {txs.length} purchase{txs.length !== 1 ? 's' : ''}
-                        </Badge>
-                      </HStack>
-                      <VStack align="stretch" spacing={2}>
-                        {txs.map((tx) => {
-                          const key = `${team.teamId}:${tx.nodeId}`;
-                          const isRefunded = locallyRefunded.has(key);
-                          const innNode = nodes.find((n) => n.nodeId === tx.nodeId);
-                          return (
-                            <Box
-                              key={tx.nodeId}
-                              p={3}
-                              bg="gray.700"
-                              borderRadius="md"
-                              borderLeft="3px solid"
-                              borderLeftColor={isRefunded ? 'gray.600' : 'orange.400'}
-                              opacity={isRefunded ? 0.5 : 1}
-                            >
-                              <HStack justify="space-between" align="start" spacing={2}>
-                                <VStack align="start" spacing={1} flex={1} minW={0}>
-                                  <Text fontSize="sm" fontWeight="medium" noOfLines={1}>
-                                    {innNode?.title ?? tx.nodeId}
-                                  </Text>
-                                  <HStack spacing={1} flexWrap="wrap">
-                                    <Badge colorScheme="yellow" variant="subtle" fontSize="xs">
-                                      +{fmtGp(tx.payout)}
-                                    </Badge>
-                                    {(tx.keysSpent || []).map((k, i) => (
-                                      <Badge
-                                        key={i}
-                                        colorScheme={keyColorScheme[k.color?.toLowerCase()] ?? 'gray'}
-                                        variant="outline"
-                                        fontSize="xs"
-                                      >
-                                        -{k.quantity} {k.color}
-                                      </Badge>
-                                    ))}
-                                    {(tx.buffsGranted || []).map((b, i) => (
-                                      <Badge key={i} colorScheme="purple" variant="subtle" fontSize="xs">
-                                        +{b.buffType}
-                                      </Badge>
-                                    ))}
-                                  </HStack>
-                                  {tx.purchasedAt && (
-                                    <Text fontSize="xs" color="gray.500">
-                                      {new Date(tx.purchasedAt).toLocaleString(undefined, {
-                                        month: 'short', day: 'numeric',
-                                        hour: '2-digit', minute: '2-digit',
-                                      })}
-                                    </Text>
-                                  )}
-                                </VStack>
-                                <Button
-                                  size="xs"
-                                  colorScheme="orange"
-                                  variant={isRefunded ? 'ghost' : 'solid'}
-                                  isDisabled={isRefunded || !!refundingInn}
-                                  isLoading={refundingInn === key}
-                                  onClick={() => handleRefundInn(team.teamId, tx.nodeId)}
-                                  flexShrink={0}
-                                >
-                                  {isRefunded ? 'Refunded' : 'Refund'}
-                                </Button>
-                              </HStack>
-                            </Box>
-                          );
-                        })}
-                      </VStack>
-                    </Box>
-                  ))}
-                </VStack>
-              );
-            })()}
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+        event={event}
+        teams={teams}
+        locallyRefunded={locallyRefunded}
+        refundingInn={refundingInn}
+        onRefund={handleRefundInn}
+      />
 
       {/* Grant Team Buff Modal */}
       <Modal

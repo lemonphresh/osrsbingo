@@ -39,12 +39,12 @@ These numbers are directional and include tests and migrations where applicable.
 
 | Metric | 2026-10-12 baseline | Current |
 | --- | ---: | ---: |
-| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 193,991 |
-| Client JS/JSX lines | ~134,339 | 134,219 |
+| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 194,147 |
+| Client JS/JSX lines | ~134,339 | 134,375 |
 | Files at least 1,000 lines | 34 | 34 |
 | Files at least 500 lines | 95 | 95 |
 | Files at least 300 lines | 180 | 180 |
-| Client test files | 38 | 41 |
+| Client test files | 38 | 43 |
 | Server test files | 34 | — |
 
 ### Largest production modules at kickoff
@@ -128,11 +128,11 @@ Target: `client/src/organisms/GielinorRush/AdminQuickActions.jsx`
 - [x] Extract GP split calculator. Parent state remains controlled to preserve behavior; calculations have direct characterization tests.
 - [ ] Extract event guide/details dialog.
 - [x] Extract unverified-members dialog and its grouping/mention helpers.
-- [ ] Extract Discord channel-check dialog.
+- [x] Extract Discord channel-check dialog and response-state normalization.
 - [ ] Extract rewrite-history tool.
 - [ ] Extract full activity/history dialog.
 - [ ] Extract unlock-history dialog.
-- [ ] Extract inn-refund dialog.
+- [x] Extract inn-refund dialog and its formatting/grouping helpers.
 - [ ] Keep buff granting in its own focused component.
 - [ ] Extract activity grouping/reward-pill calculations into tested pure helpers.
 - [ ] Review whether independent dialogs can own their own disclosure and mutation state.
@@ -339,6 +339,8 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | 2026-10-12 | Client cleanup 1 | Removed retired GraphQL/admin code, consolidated countdown and Discord ID validation, and replaced a disabled Available Tasks suite with pure characterization tests | 194,111 → 193,734 JS/JSX lines | 39 client suites / 552 tests; production build; affected-file ESLint | — |
 | 2026-10-12 | GR admin cleanup 2 | Extracted the GP split modal and pure calculation module from `AdminQuickActions` | Parent 2,510 → 2,315 lines; 10 calculation tests added | 40 client suites / 562 tests; production build; affected-file ESLint | — |
 | 2026-10-12 | GR admin cleanup 3 | Extracted the Unverified Members dialog, clipboard controls, grouping, and mention generation | Parent 2,315 → 2,182 lines; 4 helper tests added | 41 client suites / 566 tests; production build; affected-file ESLint | — |
+| 2026-10-12 | GR admin cleanup 4 | Extracted the Discord Channel Check dialog and normalized its loading, idle, error, and success states | Parent 2,182 → 2,092 lines; 4 helper tests added | 42 client suites / 570 tests; production build; affected-file ESLint | — |
+| 2026-10-12 | GR admin cleanup 5 | Extracted the Inn Refund dialog while retaining mutation and refresh ownership in the parent; isolated GP formatting and transaction grouping | Parent 2,092 → 1,957 lines; 8 helper tests added | 43 client suites / 578 tests; production build; affected-file ESLint | — |
 
 ## Metrics history
 
@@ -350,6 +352,8 @@ Update after each major phase rather than optimizing for raw deletion after ever
 | 2026-10-12 | 193,734 | 34 | 95 | 180 | First behavior-preserving client cleanup slice |
 | 2026-10-12 | 193,920 | 34 | 95 | 180 | GP split extraction added focused code and tests while shrinking the parent module |
 | 2026-10-12 | 193,991 | 34 | 95 | 180 | Unverified Members extraction; parent is now 2,182 lines |
+| 2026-10-12 | 194,065 | 34 | 95 | 180 | Discord Channel Check extraction; parent is now 2,092 lines |
+| 2026-10-12 | 194,147 | 34 | 95 | 180 | Inn Refund extraction; parent is now 1,957 lines |
 
 ## Parking lot
 
