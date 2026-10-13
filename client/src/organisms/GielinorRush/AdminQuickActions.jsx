@@ -34,16 +34,12 @@ import {
   ModalCloseButton,
   Select,
   useDisclosure,
-  useClipboard,
-  Avatar,
 } from '@chakra-ui/react';
 import {
   ChevronUpIcon,
   ChevronDownIcon,
   SettingsIcon,
   ViewIcon,
-  CheckIcon,
-  CopyIcon,
 } from '@chakra-ui/icons';
 import {
   FaCog,
@@ -67,24 +63,8 @@ import {
 } from 'react-icons/fa';
 import AdminBuffManager from './GRAdminGiveBuff';
 import GPSplitCalculatorModal from './GPSplitCalculatorModal';
-
-// Copy button as its own component so useClipboard can be called per-item
-const CopyIdButton = ({ id }) => {
-  const { onCopy, hasCopied } = useClipboard(id);
-  return (
-    <Tooltip label={hasCopied ? 'Copied!' : 'Copy Discord ID'} hasArrow placement="top">
-      <IconButton
-        size="xs"
-        icon={hasCopied ? <CheckIcon /> : <CopyIcon />}
-        onClick={onCopy}
-        variant="ghost"
-        color={hasCopied ? 'green.400' : 'gray.500'}
-        _hover={{ color: 'white' }}
-        aria-label="Copy Discord ID"
-      />
-    </Tooltip>
-  );
-};
+import UnverifiedMembersModal from './UnverifiedMembersModal';
+import { getUnverifiedMemberGroups } from './unverifiedMembers';
 
 const AdminQuickActionsPanel = ({
   event,
@@ -299,13 +279,7 @@ const AdminQuickActionsPanel = ({
     const verifiedMembers = allMembers.filter((m) => m.username);
     const unverifiedMembers = allMembers.filter((m) => !m.username);
 
-    const unverifiedByTeam = teams
-      .map((t) => ({
-        teamId: t.teamId,
-        teamName: t.teamName,
-        members: (t.members || []).filter((m) => !m.username),
-      }))
-      .filter((t) => t.members.length > 0);
+    const unverifiedByTeam = getUnverifiedMemberGroups(teams);
 
     return {
       pending: pendingSubmissions.length,
@@ -320,12 +294,6 @@ const AdminQuickActionsPanel = ({
       unverifiedByTeam,
     };
   }, [event, isEventAdmin, submissions, teams]);
-
-  const allMentions = (stats.unverifiedByTeam || [])
-    .flatMap((t) => t.members)
-    .map((m) => `<@${m.discordUserId}>`)
-    .join(' ');
-  const { onCopy: onCopyAll, hasCopied: hasCopiedAll } = useClipboard(allMentions);
 
   if (!isEventAdmin || !event || event.status === 'DRAFT') {
     return null;
@@ -1048,113 +1016,12 @@ const AdminQuickActionsPanel = ({
         )}
       </Box>
 
-      {/* Unverified Members Modal */}
-      <Modal
+      <UnverifiedMembersModal
         isOpen={isUnverifiedOpen}
         onClose={onUnverifiedClose}
-        scrollBehavior="inside"
-        size="md"
-      >
-        <ModalOverlay />
-        <ModalContent bg="gray.800" color="white">
-          <ModalHeader pb={2}>
-            <HStack spacing={2}>
-              <Icon as={FaUserTimes} color="yellow.400" />
-              <Text>Unverified Members</Text>
-              <Badge colorScheme="yellow" variant="solid">
-                {stats.unverified}
-              </Badge>
-            </HStack>
-            <Text fontSize="xs" fontWeight="normal" color="gray.400" mt={1}>
-              These players haven't linked a site account. They won't see team progress on the site.
-            </Text>
-          </ModalHeader>
-          <ModalCloseButton />
-          <ModalBody pb={6}>
-            <VStack align="stretch" spacing={4}>
-              <Box p={3} bg="gray.700" borderRadius="md">
-                <Text fontSize="xs" color="gray.400" mb={2}>
-                  Paste into Discord to ping everyone at once:
-                </Text>
-                <HStack>
-                  <Text
-                    fontSize="xs"
-                    fontFamily="mono"
-                    color="gray.200"
-                    flex={1}
-                    noOfLines={2}
-                    wordBreak="break-all"
-                  >
-                    {allMentions}
-                  </Text>
-                  <Button
-                    size="xs"
-                    leftIcon={hasCopiedAll ? <CheckIcon /> : <CopyIcon />}
-                    colorScheme={hasCopiedAll ? 'green' : 'yellow'}
-                    variant="solid"
-                    onClick={onCopyAll}
-                    flexShrink={0}
-                  >
-                    {hasCopiedAll ? 'Copied!' : 'Copy All'}
-                  </Button>
-                </HStack>
-              </Box>
-              {(stats.unverifiedByTeam || []).map((team) => (
-                <Box key={team.teamId}>
-                  <HStack mb={2}>
-                    <Icon as={FaUsers} color="gray.400" boxSize={3} />
-                    <Text
-                      fontSize="xs"
-                      fontWeight="semibold"
-                      color="gray.400"
-                      textTransform="uppercase"
-                      letterSpacing="wide"
-                    >
-                      {team.teamName}
-                    </Text>
-                    <Badge colorScheme="yellow" fontSize="xs" variant="subtle">
-                      {team.members.length}
-                    </Badge>
-                  </HStack>
-                  <VStack align="stretch" spacing={1}>
-                    {team.members.map((m) => (
-                      <HStack
-                        key={m.discordUserId}
-                        p={2}
-                        bg="gray.700"
-                        borderRadius="md"
-                        justify="space-between"
-                      >
-                        <HStack spacing={2}>
-                          <Avatar
-                            size="xs"
-                            name={m.discordUsername || m.discordUserId}
-                            src={
-                              m.discordAvatar
-                                ? `https://cdn.discordapp.com/avatars/${m.discordUserId}/${m.discordAvatar}.png`
-                                : undefined
-                            }
-                            bg="gray.600"
-                          />
-                          <VStack align="start" spacing={0}>
-                            <Text fontSize="sm" fontWeight="medium">
-                              {m.discordUsername || 'Unknown'}
-                            </Text>
-                            <Text fontSize="xs" color="gray.400" fontFamily="mono">
-                              {m.discordUserId}
-                            </Text>
-                          </VStack>
-                        </HStack>
-                        <CopyIdButton id={m.discordUserId} />
-                      </HStack>
-                    ))}
-                  </VStack>
-                </Box>
-              ))}
-            </VStack>
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+        groups={stats.unverifiedByTeam || []}
+        count={stats.unverified}
+      />
 
       {/* Discord Channel Check Modal */}
       <Modal
