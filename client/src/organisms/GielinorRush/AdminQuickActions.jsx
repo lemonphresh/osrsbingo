@@ -36,7 +36,6 @@ import {
   useDisclosure,
   useClipboard,
   Avatar,
-  Switch,
 } from '@chakra-ui/react';
 import {
   ChevronUpIcon,
@@ -67,6 +66,7 @@ import {
   FaGift,
 } from 'react-icons/fa';
 import AdminBuffManager from './GRAdminGiveBuff';
+import GPSplitCalculatorModal from './GPSplitCalculatorModal';
 
 // Copy button as its own component so useClipboard can be called per-item
 const CopyIdButton = ({ id }) => {
@@ -333,177 +333,18 @@ const AdminQuickActionsPanel = ({
 
   const isPostEvent = event.status === 'COMPLETED' || event.status === 'ARCHIVED';
 
-  const fmtGp = (n) => {
-    const v = Number(n);
-    if (!v) return '0';
-    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
-    if (v >= 1_000) return `${Math.round(v / 1_000)}k`;
-    return `${v}`;
-  };
-
-  const gpSplitModal = (() => {
-    const prizePoolTotal = Number(event?.eventConfig?.prize_pool_total || 0);
-    const totalEarned = teams.reduce((sum, t) => sum + Number(t.currentPot || 0), 0);
-    const prizePoolLeftover = prizePoolTotal > 0 ? Math.max(0, prizePoolTotal - totalEarned) : 0;
-    const sortedTeams = [...teams].sort((a, b) => Number(b.currentPot || 0) - Number(a.currentPot || 0));
-    const leadingTeamId = sortedTeams[0]?.teamId;
-    const isTopTied =
-      sortedTeams.length >= 2 &&
-      Number(sortedTeams[0]?.currentPot || 0) === Number(sortedTeams[1]?.currentPot || 0);
-    const topTwoIds = isTopTied
-      ? new Set([sortedTeams[0]?.teamId, sortedTeams[1]?.teamId])
-      : new Set();
-
-    return (
-      <Modal isOpen={isGpSplitOpen} onClose={onGpSplitClose} scrollBehavior="inside" size="md">
-        <ModalOverlay />
-        <ModalContent bg="gray.800" color="white">
-          <ModalHeader pb={2}>
-            <HStack spacing={2}>
-              <Icon as={FaTrophy} color="yellow.400" />
-              <Text>GP Split Calculator</Text>
-            </HStack>
-            <Text fontSize="xs" fontWeight="normal" color="gray.400" mt={1}>
-              Current pot divided equally among team members.
-            </Text>
-          </ModalHeader>
-          <ModalCloseButton />
-          <ModalBody pb={6}>
-            {teams.length === 0 ? (
-              <Text color="gray.500" fontSize="sm">No teams.</Text>
-            ) : (
-              <VStack align="stretch" spacing={3}>
-                {sortedTeams.map((team) => {
-                  const isLeader = team.teamId === leadingTeamId;
-                  const isTopTwo = topTwoIds.has(team.teamId);
-                  const basePot = Number(team.currentPot || 0);
-                  const pot =
-                    isLeader && awardRemainder
-                      ? basePot + prizePoolLeftover
-                      : splitTopTwo && isTopTwo
-                      ? basePot + Math.floor(prizePoolLeftover / 2)
-                      : basePot;
-                  const memberCount = (team.members || []).length;
-                  const perMember = memberCount > 0 ? Math.floor(pot / memberCount) : 0;
-                  return (
-                    <Box
-                      key={team.teamId}
-                      p={3}
-                      bg="gray.700"
-                      borderRadius="md"
-                      borderLeft="3px solid"
-                      borderLeftColor={
-                        isLeader && awardRemainder
-                          ? 'green.400'
-                          : splitTopTwo && isTopTwo
-                          ? 'blue.400'
-                          : 'yellow.400'
-                      }
-                    >
-                      <HStack justify="space-between" mb={1}>
-                        <HStack spacing={2}>
-                          <Text fontWeight="semibold" fontSize="sm">{team.teamName}</Text>
-                          {isLeader && awardRemainder && (
-                            <Badge colorScheme="green" fontSize="xs">+leftover</Badge>
-                          )}
-                          {splitTopTwo && isTopTwo && (
-                            <Badge colorScheme="blue" fontSize="xs">+½ leftover</Badge>
-                          )}
-                        </HStack>
-                        <Badge colorScheme="yellow">{pot.toLocaleString()} gp total</Badge>
-                      </HStack>
-                      <HStack justify="space-between" mb={memberCount > 0 ? 2 : 0}>
-                        <Text fontSize="xs" color="gray.400">
-                          {memberCount} member{memberCount !== 1 ? 's' : ''}
-                        </Text>
-                        <Text fontSize="sm" color="yellow.300" fontWeight="semibold">
-                          {memberCount > 0 ? `${fmtGp(perMember)} gp each` : '—'}
-                        </Text>
-                      </HStack>
-                      {memberCount > 0 && (
-                        <VStack align="stretch" spacing={0.5}>
-                          {(team.members || []).map((m) => (
-                            <HStack
-                              key={m.discordUserId}
-                              justify="space-between"
-                              px={1}
-                              py={0.5}
-                              borderRadius="sm"
-                              _hover={{ bg: 'whiteAlpha.50' }}
-                            >
-                              <Text fontSize="xs" color="gray.300">
-                                {m.username || m.discordUsername || m.discordUserId}
-                              </Text>
-                              <Text fontSize="xs" color="gray.400" fontFamily="mono">
-                                {fmtGp(perMember)} gp
-                              </Text>
-                            </HStack>
-                          ))}
-                        </VStack>
-                      )}
-                    </Box>
-                  );
-                })}
-
-                {prizePoolTotal > 0 && (
-                  <Box p={3} bg="gray.750" borderRadius="md" borderTop="2px solid" borderColor="gray.600">
-                    <VStack align="stretch" spacing={2}>
-                      <HStack justify="space-between">
-                        <Text fontSize="xs" color="gray.400">Total prize pool</Text>
-                        <Text fontSize="xs" color="gray.300" fontFamily="mono">{fmtGp(prizePoolTotal)} gp</Text>
-                      </HStack>
-                      <HStack justify="space-between">
-                        <Text fontSize="xs" color="gray.400">Awarded to teams</Text>
-                        <Text fontSize="xs" color="gray.300" fontFamily="mono">{fmtGp(totalEarned)} gp</Text>
-                      </HStack>
-                      <HStack justify="space-between">
-                        <Text fontSize="xs" color={prizePoolLeftover > 0 ? 'yellow.300' : 'gray.400'} fontWeight="semibold">
-                          Leftover
-                        </Text>
-                        <Text fontSize="xs" color={prizePoolLeftover > 0 ? 'yellow.300' : 'gray.400'} fontFamily="mono" fontWeight="semibold">
-                          {fmtGp(prizePoolLeftover)} gp
-                        </Text>
-                      </HStack>
-                      {prizePoolLeftover > 0 && (
-                        <VStack align="stretch" spacing={1} pt={1} borderTop="1px solid" borderColor="whiteAlpha.100">
-                          <HStack justify="space-between">
-                            <Text fontSize="xs" color="gray.300">Award leftover to leading team</Text>
-                            <Switch
-                              size="sm"
-                              colorScheme="green"
-                              isChecked={awardRemainder}
-                              onChange={(e) => {
-                                setAwardRemainder(e.target.checked);
-                                if (e.target.checked) setSplitTopTwo(false);
-                              }}
-                            />
-                          </HStack>
-                          {isTopTied && (
-                            <HStack justify="space-between">
-                              <Text fontSize="xs" color="gray.300">Split leftover between tied #1 teams</Text>
-                              <Switch
-                                size="sm"
-                                colorScheme="blue"
-                                isChecked={splitTopTwo}
-                                onChange={(e) => {
-                                  setSplitTopTwo(e.target.checked);
-                                  if (e.target.checked) setAwardRemainder(false);
-                                }}
-                              />
-                            </HStack>
-                          )}
-                        </VStack>
-                      )}
-                    </VStack>
-                  </Box>
-                )}
-              </VStack>
-            )}
-          </ModalBody>
-        </ModalContent>
-      </Modal>
-    );
-  })();
+  const gpSplitModal = (
+    <GPSplitCalculatorModal
+      event={event}
+      teams={teams}
+      isOpen={isGpSplitOpen}
+      onClose={onGpSplitClose}
+      awardRemainder={awardRemainder}
+      setAwardRemainder={setAwardRemainder}
+      splitTopTwo={splitTopTwo}
+      setSplitTopTwo={setSplitTopTwo}
+    />
+  );
 
   if (isPostEvent) {
     return (

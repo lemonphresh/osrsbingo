@@ -39,12 +39,12 @@ These numbers are directional and include tests and migrations where applicable.
 
 | Metric | 2026-10-12 baseline | Current |
 | --- | ---: | ---: |
-| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 193,734 |
-| Client JS/JSX lines | ~134,339 | 133,962 |
+| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 193,920 |
+| Client JS/JSX lines | ~134,339 | 134,148 |
 | Files at least 1,000 lines | 34 | 34 |
 | Files at least 500 lines | 95 | 95 |
 | Files at least 300 lines | 180 | 180 |
-| Client test files | 38 | 39 |
+| Client test files | 38 | 40 |
 | Server test files | 34 | — |
 
 ### Largest production modules at kickoff
@@ -125,7 +125,7 @@ These are guidelines, not automatic pass/fail rules.
 Target: `client/src/organisms/GielinorRush/AdminQuickActions.jsx`
 
 - [ ] Reduce the parent to layout, action availability, and dialog coordination.
-- [ ] Extract GP split calculator.
+- [x] Extract GP split calculator. Parent state remains controlled to preserve behavior; calculations have direct characterization tests.
 - [ ] Extract event guide/details dialog.
 - [ ] Extract unverified-members dialog.
 - [ ] Extract Discord channel-check dialog.
@@ -337,6 +337,7 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-12 | Repository audit | Created cleanup baseline and prioritized backlog | — | Read-only audit | — |
 | 2026-10-12 | Client cleanup 1 | Removed retired GraphQL/admin code, consolidated countdown and Discord ID validation, and replaced a disabled Available Tasks suite with pure characterization tests | 194,111 → 193,734 JS/JSX lines | 39 client suites / 552 tests; production build; affected-file ESLint | — |
+| 2026-10-12 | GR admin cleanup 2 | Extracted the GP split modal and pure calculation module from `AdminQuickActions` | Parent 2,510 → 2,315 lines; 10 calculation tests added | 40 client suites / 562 tests; production build; affected-file ESLint | — |
 
 ## Metrics history
 
@@ -346,6 +347,7 @@ Update after each major phase rather than optimizing for raw deletion after ever
 | --- | ---: | ---: | ---: | ---: | --- |
 | 2026-10-12 | ~194,111 | 34 | 95 | 180 | Initial directional baseline; includes tests and migrations |
 | 2026-10-12 | 193,734 | 34 | 95 | 180 | First behavior-preserving client cleanup slice |
+| 2026-10-12 | 193,920 | 34 | 95 | 180 | GP split extraction added focused code and tests while shrinking the parent module |
 
 ## Parking lot
 
