@@ -39,13 +39,13 @@ These numbers are directional and include tests and migrations where applicable.
 
 | Metric | 2026-10-12 baseline | Current |
 | --- | ---: | ---: |
-| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 194,165 |
-| Client JS/JSX lines | ~134,339 | 134,393 |
-| Files at least 1,000 lines | 34 | 34 |
+| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 195,848 |
+| Client JS/JSX lines | ~134,339 | 134,493 |
+| Files at least 1,000 lines | 34 | 33 |
 | Files at least 500 lines | 95 | 95 |
-| Files at least 300 lines | 180 | 180 |
-| Client test files | 38 | 46 |
-| Server test files | 34 | — |
+| Files at least 300 lines | 180 | 181 |
+| Client test files | 38 | 47 |
+| Server test files | 34 | 41 |
 
 ### Largest production modules at kickoff
 
@@ -78,10 +78,11 @@ These are guidelines, not automatic pass/fail rules.
 
 - [x] Record the current client build result. Passes with pre-existing warnings.
 - [x] Record the current client test result and identify skipped, placeholder, or disabled suites. Baseline: 38 suites passed; current: 39 suites and 552 tests passed.
-- [!] Record the current server test result. 28 suites and 895 tests pass; six DB integration suites (75 tests) cannot connect to PostgreSQL in the sandbox (`EPERM 127.0.0.1:5432`).
+- [!] Record the current server test result. Baseline: 28 suites and 895 tests pass; current: 35 suites and 972 tests pass. Six DB integration suites (75 tests) cannot connect to PostgreSQL in the sandbox (`EPERM 127.0.0.1:5432`).
+- [x] Add a Gielinor Rush resolver contract test covering the complete pre-refactor Query/Mutation surface and exact extracted-function composition.
 - [ ] Identify critical flows that lack characterization coverage before their files are split.
 - [ ] Add focused tests for Team Balancer scoring, balancing, and CSV generation.
-- [ ] Add focused tests for Gielinor Rush node completion, uncompletion, buffs, and inn transactions.
+- [~] Add focused tests for Gielinor Rush node completion, uncompletion, buffs, and inn transactions. Buff behavior now has direct coverage; node completion/uncompletion and inn transactions remain.
 - [ ] Add focused tests for Battleship admin/staff operations that will be extracted.
 - [ ] Decide on lightweight file-size or complexity guardrails for newly changed files.
 - [ ] Add a short refactor checklist to the PR/review workflow if useful.
@@ -129,7 +130,7 @@ Target: `client/src/organisms/GielinorRush/AdminQuickActions.jsx`
 - [ ] Extract event guide/details dialog.
 - [x] Extract unverified-members dialog and its grouping/mention helpers.
 - [x] Extract Discord channel-check dialog and response-state normalization.
-- [ ] Extract rewrite-history tool.
+- [x] Extract rewrite-history tool while retaining mutations, refreshes, and pagination in the parent.
 - [x] Replace the duplicated active/post-event activity history dialogs with one shared component and tested derivation helpers.
 - [x] Extract unlock-history dialog and its sorting/date-grouping helpers.
 - [x] Extract inn-refund dialog and its formatting/grouping helpers.
@@ -237,13 +238,13 @@ Target: `server/schema/typeDefs.js`
 
 Target: `server/schema/resolvers/GielinorRush.js`
 
-- [ ] Extract authorization helpers and make their use consistent.
-- [ ] Extract query resolvers.
-- [ ] Extract event lifecycle mutations.
-- [ ] Extract team and staff mutations.
-- [ ] Extract submission mutations.
+- [x] Extract authorization helpers and make their use consistent. Existing access precedence and ID coercion are covered by direct tests.
+- [x] Extract query resolvers. Associated-event deduplication, submission filtering and summaries, activity timestamps, authentication, and Discord delegation have direct tests.
+- [x] Extract event lifecycle mutations. Creation, derived values, Discord confirmation, launch/completion, transactional map generation, updates, and deletion have direct tests.
+- [x] Extract team and staff mutations. Loader/database node lookup, initial team state, creator/admin boundaries, numeric ID normalization, and roster deduplication have direct tests.
+- [x] Extract submission mutations. Creation eligibility, location-group exclusivity, review authorization/state, pub/sub, approval/denial notifications, and notification failure handling have direct tests.
 - [ ] Extract node-state/completion mutations.
-- [ ] Extract buff mutations.
+- [x] Extract buff mutations. Application eligibility, quantity reduction, inventory/history persistence, pub/sub failure handling, admin grant/removal, and legacy cleanup have direct tests.
 - [ ] Extract inn mutations and transaction helpers.
 - [ ] Extract activity logging.
 - [ ] Centralize repeated event/team/node loading and validation.
@@ -344,6 +345,14 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | 2026-10-12 | GR admin cleanup 6 | Consolidated duplicate active/post-event Comprehensive Move History renderers; extracted filtering, date grouping, reward pills, and node-label fallbacks | Parent 1,957 → 1,379 lines; 8 helper tests added | 44 client suites / 586 tests; production build; affected-file ESLint | — |
 | 2026-10-12 | GR admin cleanup 7 | Extracted the read-only Unlock History dialog with newest-first sorting, date grouping, node resolution, and timezone formatting | Parent 1,379 → 1,271 lines; 3 helper tests added | 45 client suites / 589 tests; production build; affected-file ESLint | — |
 | 2026-10-12 | GR admin cleanup 8 | Extracted the Grant Team Buff dialog around the existing manager while preserving parent-controlled first-team selection on every open | Parent 1,271 → 1,215 lines; 2 component tests added | 46 client suites / 591 tests; production build; affected-file ESLint | — |
+| 2026-10-12 | GR admin cleanup 9 | Extracted Rewrite History rendering and its completion grouping, safe-undo promotion, and re-complete derivation while retaining mutation workflows in the parent | Parent 1,215 → 906 lines; 4 helper tests added; ≥1,000-line files 34 → 33 | 47 client suites / 595 tests; production build; affected-file ESLint | — |
+| 2026-10-12 | GR server cleanup 1 | Extracted Gielinor Rush event/team authorization behind a focused module while preserving resolver call sites and access-check precedence | Resolver 2,166 → 2,121 lines; 17 authorization tests added | 29 server suites / 912 tests pass; same 6 PostgreSQL suites / 75 tests sandbox-blocked; Prettier | — |
+| 2026-10-12 | GR server cleanup 2 | Extracted the complete Gielinor Rush query resolver surface behind the existing `Query` export and removed newly unused parent imports | Resolver 2,121 → 1,898 lines; 11 query tests added | 30 server suites / 923 tests pass; same 6 PostgreSQL suites / 75 tests sandbox-blocked; syntax, Prettier, diff check | — |
+| 2026-10-12 | GR server cleanup 3 | Extracted event lifecycle mutations and derived-value calculation; removed two dead helpers and two unused local bindings | Resolver 1,898 → 1,576 lines; 11 lifecycle tests added | 31 server suites / 934 tests pass; same 6 PostgreSQL suites / 75 tests sandbox-blocked; 39 focused tests; unused-variable audit; syntax, Prettier, diff check | — |
+| 2026-10-12 | GR server cleanup 4 | Split team CRUD and event-staff administration into separate mutation modules while preserving the parent mutation surface | Resolver 1,576 → 1,431 lines; 19 team/staff tests added | 32 server suites / 953 tests pass; same 6 PostgreSQL suites / 75 tests sandbox-blocked; 58 focused tests; unused-variable audit; syntax, Prettier, diff check | — |
+| 2026-10-12 | GR server cleanup 5 | Extracted submission creation/review and shared the location-group completion rule with node mutations | Resolver 1,431 → 1,288 lines; 9 submission tests added | 33 server suites / 962 tests pass; same 6 PostgreSQL suites / 75 tests sandbox-blocked; 67 focused tests; unused-variable audit; syntax, Prettier, diff check | — |
+| 2026-10-12 | GR server safety guard | Added an assembled-resolver contract that locks all 13 queries, all 33 mutations, and direct composition of every extracted function | 2 contract tests added | 34 server suites / 964 tests pass; 69 focused GR tests; same 6 PostgreSQL suites / 75 tests sandbox-blocked | — |
+| 2026-10-12 | GR server cleanup 6 | Extracted all four buff mutations while preserving team-specific state, legacy node cleanup, authorization, and best-effort activity publication | Resolver 1,288 → 1,069 lines; 8 buff tests added | 35 server suites / 972 tests pass; 77 focused GR tests; same 6 PostgreSQL suites / 75 tests sandbox-blocked; resolver contract, unused-variable audit, syntax, Prettier, diff check | — |
 
 ## Metrics history
 
@@ -360,6 +369,14 @@ Update after each major phase rather than optimizing for raw deletion after ever
 | 2026-10-12 | 193,993 | 34 | 95 | 180 | Comprehensive Move History deduplication; parent is now 1,379 lines |
 | 2026-10-12 | 194,068 | 34 | 95 | 180 | Unlock History extraction; parent is now 1,271 lines |
 | 2026-10-12 | 194,165 | 34 | 95 | 180 | Grant Team Buff extraction; parent is now 1,215 lines |
+| 2026-10-12 | 194,265 | 33 | 95 | 180 | Rewrite History extraction; parent is now 906 lines and leaves the ≥1,000-line bucket |
+| 2026-10-12 | 194,416 | 33 | 95 | 180 | First server slice; GR authorization extracted with direct coverage |
+| 2026-10-12 | 194,629 | 33 | 95 | 180 | GR query extraction added direct coverage while reducing the parent resolver to 1,898 lines |
+| 2026-10-12 | 194,924 | 33 | 95 | 181 | GR lifecycle extraction reduced the parent resolver to 1,576 lines; focused lifecycle coverage added one 300-line module |
+| 2026-10-12 | 195,140 | 33 | 95 | 181 | GR team/staff extraction reduced the parent resolver to 1,431 lines with direct authorization and state coverage |
+| 2026-10-12 | 195,420 | 33 | 95 | 181 | GR submission extraction reduced the parent resolver to 1,288 lines and centralized its shared location-group rule |
+| 2026-10-12 | 195,540 | 33 | 95 | 181 | Added the assembled GR resolver compatibility contract |
+| 2026-10-12 | 195,848 | 33 | 95 | 181 | GR buff extraction reduced the parent resolver to 1,069 lines and added direct coverage for all four mutations |
 
 ## Parking lot
 

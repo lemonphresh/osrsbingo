@@ -20,7 +20,6 @@ import { formatRewriteTime, getRewriteHistoryState } from './rewriteHistory';
 
 function CompletionRow({
   activity,
-  team,
   isSafeToUndo,
   isCurrentlyCompleted,
   useUtc,
@@ -45,14 +44,6 @@ function CompletionRow({
           <Text fontSize="sm" fontWeight="medium" noOfLines={1}>
             {activity.data?.nodeTitle ?? activity.data?.nodeId}
           </Text>
-          {!team && (
-            <HStack spacing={1}>
-              <Icon as={FaUsers} boxSize={3} color="gray.400" />
-              <Text fontSize="xs" color="gray.400">
-                {activity.teamId}
-              </Text>
-            </HStack>
-          )}
         </VStack>
         <HStack spacing={2} flexShrink={0}>
           <Text fontSize="xs" color="gray.500">
@@ -182,7 +173,6 @@ export default function RewriteHistoryModal({
                         <CompletionRow
                           key={completion.activity.id}
                           {...completion}
-                          team={team}
                           useUtc={useUtc}
                           uncompletingId={uncompletingId}
                           onUncomplete={onUncomplete}

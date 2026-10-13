@@ -1,11 +1,6 @@
 const activityKey = (activity) => `${activity.teamId}:${activity.data?.nodeId}`;
 
-export function getRewriteHistoryState(
-  activities,
-  teams,
-  locallyUncompleted,
-  locallyReCompleted
-) {
+export function getRewriteHistoryState(activities, teams, locallyUncompleted, locallyReCompleted) {
   const completions = activities.filter((activity) => activity.type === 'node_completed');
   const teamById = new Map(teams.map((team) => [team.teamId, team]));
   const mostRecentIdByTeam = {};
@@ -37,9 +32,7 @@ export function getRewriteHistoryState(
   });
 
   Object.values(byTeam).forEach((teamActivities) =>
-    teamActivities.sort(
-      (a, b) => new Date(b.activity.timestamp) - new Date(a.activity.timestamp)
-    )
+    teamActivities.sort((a, b) => new Date(b.activity.timestamp) - new Date(a.activity.timestamp))
   );
 
   const completionGroups = Object.keys(byTeam)

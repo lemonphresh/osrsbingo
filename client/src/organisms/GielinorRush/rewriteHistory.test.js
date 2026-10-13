@@ -39,12 +39,7 @@ describe('getRewriteHistoryState', () => {
   });
 
   it('promotes the next current completion when the newest is locally uncompleted', () => {
-    const result = getRewriteHistoryState(
-      [older, newer],
-      teams,
-      new Set(['alpha:b']),
-      new Set()
-    );
+    const result = getRewriteHistoryState([older, newer], teams, new Set(['alpha:b']), new Set());
 
     expect(result.completionGroups[0].activities.map(({ isSafeToUndo }) => isSafeToUndo)).toEqual([
       false,
@@ -61,12 +56,8 @@ describe('getRewriteHistoryState', () => {
       getRewriteHistoryState([missing, duplicate], teams, new Set(), new Set()).uncompleted
     ).toEqual([missing]);
     expect(
-      getRewriteHistoryState(
-        [missing, duplicate],
-        teams,
-        new Set(),
-        new Set(['alpha:missing'])
-      ).uncompleted
+      getRewriteHistoryState([missing, duplicate], teams, new Set(), new Set(['alpha:missing']))
+        .uncompleted
     ).toEqual([]);
   });
 });
