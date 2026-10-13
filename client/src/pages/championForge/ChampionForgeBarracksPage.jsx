@@ -50,6 +50,7 @@ import {
 import { useAuth } from '../../providers/AuthProvider';
 import { useToastContext } from '../../providers/ToastProvider';
 import usePageTitle from '../../hooks/usePageTitle';
+import useCountdown from '../../hooks/useCountdown';
 import { isChampionForgeEnabled } from '../../config/featureFlags';
 import {
   playSubmissionApproved,
@@ -1195,32 +1196,6 @@ function MyRoleSelector({ team, event, myDiscordId, currentRole, roleLocked, ref
       </VStack>
     </Box>
   );
-}
-
-// ---------------------------------------------------------------------------
-// Live countdown hook
-// ---------------------------------------------------------------------------
-function calcCountdown(target) {
-  if (!target) return null;
-  const diff = new Date(target) - Date.now();
-  if (diff <= 0) return 'Ended';
-  const h = Math.floor(diff / 3_600_000);
-  const m = Math.floor((diff % 3_600_000) / 60_000);
-  const s = Math.floor((diff % 60_000) / 1_000);
-  if (h > 48) return `${Math.floor(h / 24)}d ${h % 24}h remaining`;
-  if (h > 0) return `${h}h ${m}m ${s}s remaining`;
-  if (m > 0) return `${m}m ${s}s remaining`;
-  return `${s}s remaining`;
-}
-
-function useCountdown(target) {
-  const [label, setLabel] = useState(() => calcCountdown(target));
-  useEffect(() => {
-    if (!target) return;
-    const id = setInterval(() => setLabel(calcCountdown(target)), 1_000);
-    return () => clearInterval(id);
-  }, [target]);
-  return label;
 }
 
 // ---------------------------------------------------------------------------

@@ -23,10 +23,10 @@ import { DeleteIcon, CheckCircleIcon, WarningIcon, SearchIcon } from '@chakra-ui
 import { FaDiscord } from 'react-icons/fa';
 import { useLazyQuery } from '@apollo/client';
 import { SEARCH_USERS_BY_DISCORD } from '../graphql/queries';
+import { isValidDiscordId } from '../utils/discord';
 
 const API_BASE = process.env.REACT_APP_SERVER_URL || '';
 
-const isValidDiscordId = (id) => /^\d{17,19}$/.test(id);
 const looksLikeDiscordId = (str) => /^\d{10,}$/.test(str); // Partial ID being typed
 
 const DiscordMemberInput = ({

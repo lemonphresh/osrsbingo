@@ -5,8 +5,6 @@ import { CHECK_DISCORD_CHANNELS, GET_GR_ACTIVITIES } from '../../graphql/queries
 import {
   ADMIN_UNCOMPLETE_NODE,
   ADMIN_SILENT_RE_COMPLETE_NODE,
-  ADMIN_RESTORE_LOCATION_GROUP_SIBLINGS,
-  ADMIN_REPAIR_LOCATION_GROUP_AVAILABILITY,
   ADMIN_REFUND_INN_PURCHASE,
 } from '../../graphql/mutations';
 import {
@@ -46,7 +44,6 @@ import {
   SettingsIcon,
   ViewIcon,
   CheckIcon,
-  CloseIcon,
   CopyIcon,
 } from '@chakra-ui/icons';
 import {
@@ -157,12 +154,8 @@ const AdminQuickActionsPanel = ({
   const [adminRefundInnPurchase] = useMutation(ADMIN_REFUND_INN_PURCHASE);
   const [refundingInn, setRefundingInn] = useState(null); // `${teamId}:${nodeId}`
   const [locallyRefunded, setLocallyRefunded] = useState(new Set());
-  // const [adminRestoreSiblings] = useMutation(ADMIN_RESTORE_LOCATION_GROUP_SIBLINGS);
-  // const [adminRepairAll] = useMutation(ADMIN_REPAIR_LOCATION_GROUP_AVAILABILITY);
   const [uncomletingId, setUncompletingId] = useState(null);
   const [reCompletingId, setReCompletingId] = useState(null);
-  const [restoringId, setRestoringId] = useState(null);
-  // const [repairing, setRepairing] = useState(false);
   const [allActivities, setAllActivities] = useState([]);
   const [activitiesOffset, setActivitiesOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -262,25 +255,6 @@ const AdminQuickActionsPanel = ({
       setReCompletingId(null);
     }
   };
-
-  // const handleRestoreSiblings = async (teamId, nodeId) => {
-  //   const key = `${teamId}:${nodeId}`;
-  //   setRestoringId(key);
-  //   try {
-  //     await adminRestoreSiblings({ variables: { eventId: event.eventId, teamId, nodeId } });
-  //   } finally {
-  //     setRestoringId(null);
-  //   }
-  // };
-
-  // const handleRepairAll = async () => {
-  //   setRepairing(true);
-  //   try {
-  //     await adminRepairAll({ variables: { eventId: event.eventId } });
-  //   } finally {
-  //     setRepairing(false);
-  //   }
-  // };
 
   const handleRefundInn = async (teamId, nodeId) => {
     const key = `${teamId}:${nodeId}`;
@@ -1208,16 +1182,6 @@ const AdminQuickActionsPanel = ({
                       </MenuItem>
                     </>
                   )}
-                  {/* <MenuItem
-                    icon={<FaExclamationTriangle />}
-                    color={repairing ? 'gray.400' : 'yellow.300'}
-                    bg="gray.700"
-                    onClick={handleRepairAll}
-                    isDisabled={repairing}
-                    _hover={{ bg: 'gray.600' }}
-                  >
-                    {repairing ? 'Repairing…' : 'Repair Location Group Availability'}
-                  </MenuItem> */}
                 </MenuList>
               </Menu>
             </HStack>
@@ -1598,7 +1562,7 @@ const AdminQuickActionsPanel = ({
                               }
                               variant={isSafeToUndo ? 'solid' : 'outline'}
                               isLoading={uncomletingId === key}
-                              isDisabled={!!uncomletingId || !!restoringId || !isCurrentlyCompleted}
+                              isDisabled={!!uncomletingId || !isCurrentlyCompleted}
                               onClick={() => handleUncomplete(a.teamId, a.data?.nodeId)}
                             >
                               Undo

@@ -23,6 +23,7 @@ import { OBJECTIVE_TYPES, formatGP } from '../../utils/grHelpers';
 import NodeBookmarkButton from './NodeBookmarkButton';
 import { HamburgerIcon } from '@chakra-ui/icons';
 import Key from '../../assets/Key.png';
+import { getAvailableNodes } from './availableTasks';
 
 const GROUP_COLORS = ['red', 'blue', 'yellow', 'green', 'orange', 'teal', 'purple', 'cyan', 'pink'];
 const GROUP_SHAPES = ['◆', '▲', '●', '■', '★', '⬟', '⬢', '✦', '❖'];
@@ -74,34 +75,7 @@ const AvailableTasksStrip = ({
     openTip();
   };
 
-  const filteredNodes = nodes.filter((n) => {
-    const status = getNodeStatus(n);
-    return (
-      status === 'available' ||
-      (n.nodeType === 'INN' &&
-        status === 'completed' &&
-        !team.innTransactions?.some((t) => t.nodeId === n.nodeId))
-    );
-  });
-
-  // Compute group-level priority so all members of a group sort together
-  const groupPriority = {};
-  filteredNodes.forEach((n) => {
-    const key = n.locationGroupId || `solo-${n.nodeId}`;
-    if (!groupPriority[key]) groupPriority[key] = { isInn: false };
-    if (n.nodeType === 'INN' && getNodeStatus(n) === 'completed') groupPriority[key].isInn = true;
-  });
-
-  const availableNodes = filteredNodes.sort((a, b) => {
-    const aKey = a.locationGroupId || `solo-${a.nodeId}`;
-    const bKey = b.locationGroupId || `solo-${b.nodeId}`;
-    const aPriority = groupPriority[aKey];
-    const bPriority = groupPriority[bKey];
-    if (aPriority.isInn !== bPriority.isInn) return aPriority.isInn ? -1 : 1;
-    // Keep same-group nodes adjacent, then easy → medium → hard
-    if (aKey !== bKey) return aKey < bKey ? -1 : 1;
-    return (a.difficultyTier || 0) - (b.difficultyTier || 0);
-  });
+  const availableNodes = getAvailableNodes(nodes, team, getNodeStatus);
 
   if (availableNodes.length === 0) return null;
 

@@ -39,8 +39,7 @@ import { useToastContext } from '../../providers/ToastProvider';
 import DiscordMemberInput from '../../molecules/DiscordMemberInput';
 import DiscordStep1 from '../../assets/discordstep1.png';
 import DiscordStep2 from '../../assets/discordstep2.png';
-
-const isValidDiscordId = (id) => /^\d{17,19}$/.test(id);
+import { isValidDiscordId } from '../../utils/discord';
 
 export default function EditTeamModal({
   isOpen,

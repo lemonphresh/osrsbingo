@@ -1,17 +1,13 @@
 // organisms/GielinorRush/CreateGRTeamModal.test.jsx
-// Tests for CreateGRTeamModal validation helpers:
-//   isValidDiscordId, getMemberConflict, getDuplicateInForm
+// Tests for CreateGRTeamModal validation helpers.
+
+import { isValidDiscordId } from '../../utils/discord';
 
 // ── Pure-function extraction ───────────────────────────────────────────────────
 //
-// isValidDiscordId is a module-level function in CreateGRTeamModal.jsx.
 // getMemberConflict and getDuplicateInForm are closures over existingTeams /
 // formData respectively.  We reproduce them here so we can test the logic
 // without rendering the full modal (which requires Apollo, toasts, images, etc.)
-
-function isValidDiscordId(id) {
-  return /^\d{17,19}$/.test(id);
-}
 
 function buildMemberMap(existingTeams) {
   const map = new Map();

@@ -77,6 +77,7 @@ import {
   UPDATE_BS_TEAM_MEMBERS,
 } from '../../graphql/bsOperations';
 import { SEARCH_USERS, SEARCH_USERS_BY_IDS } from '../../graphql/queries';
+import { isValidDiscordId } from '../../utils/discord';
 
 const GREEN = '#4ade80';
 const DIM = '#6b9e78';
@@ -393,8 +394,6 @@ function StatBox({ label, value }) {
     </Box>
   );
 }
-
-const isValidDiscordId = (id) => /^\d{17,19}$/.test(id);
 
 function TeamSection({ team, allTeams, guildId, refetchEvent, showToast, colorblindMode = false }) {
   const palette = getBSColorPalette(colorblindMode);
