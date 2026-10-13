@@ -32,7 +32,6 @@ import {
   ModalHeader,
   ModalBody,
   ModalCloseButton,
-  Select,
   useDisclosure,
 } from '@chakra-ui/react';
 import {
@@ -56,17 +55,18 @@ import {
   FaHistory,
   FaUnlock,
   FaBook,
-  FaUndo,
-  FaRedoAlt,
   FaKey,
   FaGift,
 } from 'react-icons/fa';
-import AdminBuffManager from './GRAdminGiveBuff';
 import GPSplitCalculatorModal from './GPSplitCalculatorModal';
 import UnverifiedMembersModal from './UnverifiedMembersModal';
 import { getUnverifiedMemberGroups } from './unverifiedMembers';
 import DiscordChannelCheckModal from './DiscordChannelCheckModal';
 import InnRefundModal from './InnRefundModal';
+import FullHistoryModal from './FullHistoryModal';
+import UnlockHistoryModal from './UnlockHistoryModal';
+import GrantTeamBuffModal from './GrantTeamBuffModal';
+import RewriteHistoryModal from './RewriteHistoryModal';
 
 const AdminQuickActionsPanel = ({
   event,
@@ -82,6 +82,7 @@ const AdminQuickActionsPanel = ({
 }) => {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
+  const [grantBuffTeamId, setGrantBuffTeamId] = useState('');
   const {
     isOpen: isUnverifiedOpen,
     onOpen: onUnverifiedOpen,
@@ -122,8 +123,6 @@ const AdminQuickActionsPanel = ({
     onOpen: onGrantBuffOpen,
     onClose: onGrantBuffClose,
   } = useDisclosure();
-  const [grantBuffTeamId, setGrantBuffTeamId] = useState('');
-
   const [checkChannels, { data: channelCheckData, loading: channelCheckLoading }] = useLazyQuery(
     CHECK_DISCORD_CHANNELS,
     { fetchPolicy: 'network-only' }
@@ -392,207 +391,19 @@ const AdminQuickActionsPanel = ({
           </Collapse>
         </Box>
         {gpSplitModal}
-        {/* Full History Modal */}
-        <Modal
+        <FullHistoryModal
           isOpen={isFullHistoryOpen}
           onClose={onFullHistoryClose}
-          scrollBehavior="inside"
-          size="xl"
-        >
-          <ModalOverlay />
-          <ModalContent
-            bg="gray.800"
-            color="white"
-            maxH={{ base: '90dvh', md: '85vh' }}
-            overflowY="auto"
-          >
-            <ModalHeader pb={2}>
-              <HStack justify="space-between" align="start" mr={8}>
-                <VStack align="start" spacing={1}>
-                  <HStack spacing={2}>
-                    <Icon as={FaBook} color="teal.400" />
-                    <Text>Comprehensive Move History</Text>
-                  </HStack>
-                  <HStack spacing={1}>
-                    <Button
-                      size="xs"
-                      variant={!fullHistoryUtc ? 'solid' : 'outline'}
-                      colorScheme={!fullHistoryUtc ? 'teal' : 'gray'}
-                      color={!fullHistoryUtc ? 'white' : 'gray.300'}
-                      onClick={() => setFullHistoryUtc(false)}
-                    >
-                      Local
-                    </Button>
-                    <Button
-                      size="xs"
-                      variant={fullHistoryUtc ? 'solid' : 'outline'}
-                      colorScheme={fullHistoryUtc ? 'teal' : 'gray'}
-                      color={fullHistoryUtc ? 'white' : 'gray.300'}
-                      onClick={() => setFullHistoryUtc(true)}
-                    >
-                      UTC
-                    </Button>
-                  </HStack>
-                </VStack>
-                <HStack spacing={1} flexWrap="wrap" justify="flex-end" flex={1} ml={3}>
-                  <Button
-                    size="xs"
-                    variant={fullHistoryTeamFilter === null ? 'solid' : 'outline'}
-                    colorScheme={fullHistoryTeamFilter === null ? 'teal' : 'gray'}
-                    color={fullHistoryTeamFilter === null ? 'white' : 'gray.300'}
-                    onClick={() => setFullHistoryTeamFilter(null)}
-                  >
-                    All
-                  </Button>
-                  {teams.map((t) => (
-                    <Button
-                      key={t.teamId}
-                      size="xs"
-                      variant={fullHistoryTeamFilter === t.teamId ? 'solid' : 'outline'}
-                      colorScheme={fullHistoryTeamFilter === t.teamId ? 'teal' : 'gray'}
-                      color={fullHistoryTeamFilter === t.teamId ? 'white' : 'gray.300'}
-                      onClick={() =>
-                        setFullHistoryTeamFilter((prev) => (prev === t.teamId ? null : t.teamId))
-                      }
-                    >
-                      {t.teamName}
-                    </Button>
-                  ))}
-                </HStack>
-              </HStack>
-            </ModalHeader>
-            <ModalCloseButton />
-            <ModalBody
-              overflowY="auto"
-              css={{
-                '&::-webkit-scrollbar': { height: '6px' },
-                '&::-webkit-scrollbar-track': { background: 'transparent', borderRadius: '10px' },
-                '&::-webkit-scrollbar-thumb': { background: '#abb8ceff', borderRadius: '10px' },
-                scrollbarWidth: 'thin',
-                scrollbarColor: '#abb8ceff transparent',
-              }}
-              pb={4}
-            >
-              {(() => {
-                const fmtGpLocal = (gp) => {
-                  const n = Number(gp);
-                  if (!n) return null;
-                  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M gp`;
-                  if (n >= 1_000) return `${Math.round(n / 1_000)}K gp`;
-                  return `${n} gp`;
-                };
-
-                const keyColorScheme = {
-                  bronze: 'orange', silver: 'gray', gold: 'yellow',
-                  green: 'green', blue: 'blue', red: 'red', purple: 'purple',
-                };
-
-                const activityConfig = {
-                  node_completed: { label: 'Completed', color: 'green.500', scheme: 'green', icon: FaHistory },
-                  node_uncompleted: { label: 'Uncompleted', color: 'red.400', scheme: 'red', icon: FaUndo },
-                  node_recompleted: { label: 'Re-completed', color: 'yellow.400', scheme: 'yellow', icon: FaRedoAlt },
-                  inn_visited: { label: 'Inn', color: 'purple.400', scheme: 'purple', icon: FaKey },
-                  inn_refunded: { label: 'Inn Refunded', color: 'orange.400', scheme: 'orange', icon: FaUndo },
-                  gp_gained: { label: 'GP Gained', color: 'yellow.300', scheme: 'yellow', icon: FaHistory },
-                };
-
-                const SKIP_TYPES = new Set(['gp_gained']);
-                const filtered = allActivities
-                  .filter((a) => !SKIP_TYPES.has(a.type))
-                  .filter((a) => (fullHistoryTeamFilter ? a.teamId === fullHistoryTeamFilter : true));
-
-                if (activitiesLoading && filtered.length === 0) {
-                  return <VStack py={6}><Text color="gray.400" fontSize="sm">Loading…</Text></VStack>;
-                }
-                if (filtered.length === 0) {
-                  return <Text color="gray.500" fontSize="sm" textAlign="center" py={8}>No activity recorded yet.</Text>;
-                }
-
-                const byDate = {};
-                filtered.forEach((a) => {
-                  const d = new Date(a.timestamp);
-                  const dateKey = fullHistoryUtc
-                    ? d.toISOString().slice(0, 10)
-                    : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-                  if (!byDate[dateKey]) byDate[dateKey] = [];
-                  byDate[dateKey].push(a);
-                });
-
-                return (
-                  <VStack align="stretch" spacing={4}>
-                    {Object.entries(byDate).map(([date, entries]) => (
-                      <Box key={date}>
-                        <Text fontSize="xs" fontWeight="semibold" color="gray.400" textTransform="uppercase" letterSpacing="wide" mb={2}>{date}</Text>
-                        <VStack align="stretch" spacing={1}>
-                          {entries.map((a) => {
-                            const team = teams.find((t) => t.teamId === a.teamId);
-                            const cfg = activityConfig[a.type] ?? { label: a.type, color: 'gray.500', scheme: 'gray', icon: FaHistory };
-                            const timeStr = fullHistoryUtc
-                              ? new Date(a.timestamp).toISOString().slice(11, 16) + ' UTC'
-                              : new Date(a.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                            const pills = [];
-                            const gp = a.data?.reward || a.data?.gpRemoved || a.data?.gpRestored || a.data?.gpEarned || a.data?.amount;
-                            const gpStr = fmtGpLocal(gp);
-                            if (gpStr) {
-                              const isNegative = a.type === 'node_uncompleted';
-                              pills.push(<Badge key="gp" colorScheme="yellow" variant="subtle" fontSize="xs">{isNegative ? '−' : '+'}{gpStr}</Badge>);
-                            }
-                            (a.data?.keyRewards || a.data?.keysRestored || []).forEach((k, i) => {
-                              if (!k?.color || !k?.quantity) return;
-                              pills.push(<Badge key={`kg-${i}`} colorScheme={keyColorScheme[k.color?.toLowerCase()] ?? 'gray'} variant="subtle" fontSize="xs">+{k.quantity}</Badge>);
-                            });
-                            (a.data?.keysRemoved || []).forEach((k, i) => {
-                              if (!k?.color || !k?.quantity) return;
-                              pills.push(<Badge key={`kr-${i}`} colorScheme={keyColorScheme[k.color?.toLowerCase()] ?? 'gray'} variant="outline" fontSize="xs">−{k.quantity}</Badge>);
-                            });
-                            (a.data?.keysSpent || []).forEach((k, i) => {
-                              if (!k?.color || !k?.quantity) return;
-                              pills.push(<Badge key={`ks-${i}`} colorScheme={keyColorScheme[k.color?.toLowerCase()] ?? 'gray'} variant="outline" fontSize="xs">−{k.quantity}</Badge>);
-                            });
-                            (a.data?.buffRewards || a.data?.buffsRestored || a.data?.buffsEarned || []).forEach((b, i) => {
-                              const name = b?.buffType || b?.name || b;
-                              if (!name) return;
-                              pills.push(<Badge key={`bg-${i}`} colorScheme="purple" variant="subtle" fontSize="xs">+{name}</Badge>);
-                            });
-                            (a.data?.consumedBuffs || []).forEach((b, i) => {
-                              pills.push(<Badge key={`bc-${i}`} colorScheme="red" variant="outline" fontSize="xs">{b} already used</Badge>);
-                            });
-
-                            const nodeName = a.data?.nodeTitle || a.data?.innName || a.data?.nodeId || a.data?.innId || '—';
-
-                            return (
-                              <Box key={a.id} p={2} bg="gray.700" borderRadius="md" borderLeft="3px solid" borderLeftColor={cfg.color}>
-                                <HStack spacing={2} align="flex-start">
-                                  <Text fontSize="xs" color="gray.500" flexShrink={0} w="50px" pt="2px">{timeStr}</Text>
-                                  <VStack align="start" spacing={1} minW="110px">
-                                    <Badge bg="gray.600" color="gray.300" fontSize="xs" flexShrink={0}>{team?.teamName ?? a.teamId}</Badge>
-                                    <Badge colorScheme={cfg.scheme} fontSize="xs" flexShrink={0} alignSelf="flex-start">{cfg.label}</Badge>
-                                  </VStack>
-                                  <VStack align="start" spacing={1} flex={1} minW={0}>
-                                    <HStack spacing={1} flexWrap="nowrap" minW={0}>
-                                      <Text fontSize="sm" fontWeight="medium" noOfLines={1} flex={1} minW={0}>{nodeName}</Text>
-                                    </HStack>
-                                    {pills.length > 0 && <HStack spacing={1} flexWrap="wrap">{pills}</HStack>}
-                                  </VStack>
-                                </HStack>
-                              </Box>
-                            );
-                          })}
-                        </VStack>
-                      </Box>
-                    ))}
-                    {hasMore && (
-                      <Button size="sm" variant="outline" colorScheme="gray" color="gray.300" isLoading={activitiesLoading} onClick={handleLoadMore} mt={2}>
-                        Load older entries
-                      </Button>
-                    )}
-                  </VStack>
-                );
-              })()}
-            </ModalBody>
-          </ModalContent>
-        </Modal>
+          teams={teams}
+          activities={allActivities}
+          loading={activitiesLoading}
+          hasMore={hasMore}
+          onLoadMore={handleLoadMore}
+          useUtc={fullHistoryUtc}
+          onUseUtcChange={setFullHistoryUtc}
+          teamFilter={fullHistoryTeamFilter}
+          onTeamFilterChange={setFullHistoryTeamFilter}
+        />
       </>
     );
   }
@@ -1353,527 +1164,29 @@ const AdminQuickActionsPanel = ({
         </ModalContent>
       </Modal>
 
-      {/* Comprehensive Move History Modal */}
-      <Modal
+      <FullHistoryModal
         isOpen={isFullHistoryOpen}
         onClose={onFullHistoryClose}
-        scrollBehavior="inside"
-        size="xl"
-      >
-        <ModalOverlay />
-        <ModalContent
-          bg="gray.800"
-          color="white"
-          maxH={{ base: '90dvh', md: '85vh' }}
-          overflowY="auto"
-        >
-          <ModalHeader pb={2}>
-            <HStack justify="space-between" align="start" mr={8}>
-              <VStack align="start" spacing={1}>
-                <HStack spacing={2}>
-                  <Icon as={FaBook} color="teal.400" />
-                  <Text>Comprehensive Move History</Text>
-                </HStack>
-                <HStack spacing={1}>
-                  <Button
-                    size="xs"
-                    variant={!fullHistoryUtc ? 'solid' : 'outline'}
-                    colorScheme={!fullHistoryUtc ? 'teal' : 'gray'}
-                    color={!fullHistoryUtc ? 'white' : 'gray.300'}
-                    onClick={() => setFullHistoryUtc(false)}
-                  >
-                    Local
-                  </Button>
-                  <Button
-                    size="xs"
-                    variant={fullHistoryUtc ? 'solid' : 'outline'}
-                    colorScheme={fullHistoryUtc ? 'teal' : 'gray'}
-                    color={fullHistoryUtc ? 'white' : 'gray.300'}
-                    onClick={() => setFullHistoryUtc(true)}
-                  >
-                    UTC
-                  </Button>
-                </HStack>
-              </VStack>
-              {/* Team filter */}
-              <HStack spacing={1} flexWrap="wrap" justify="flex-end" flex={1} ml={3}>
-                <Button
-                  size="xs"
-                  variant={fullHistoryTeamFilter === null ? 'solid' : 'outline'}
-                  colorScheme={fullHistoryTeamFilter === null ? 'teal' : 'gray'}
-                  color={fullHistoryTeamFilter === null ? 'white' : 'gray.300'}
-                  onClick={() => setFullHistoryTeamFilter(null)}
-                >
-                  All
-                </Button>
-                {teams.map((t) => (
-                  <Button
-                    key={t.teamId}
-                    size="xs"
-                    variant={fullHistoryTeamFilter === t.teamId ? 'solid' : 'outline'}
-                    colorScheme={fullHistoryTeamFilter === t.teamId ? 'teal' : 'gray'}
-                    color={fullHistoryTeamFilter === t.teamId ? 'white' : 'gray.300'}
-                    onClick={() =>
-                      setFullHistoryTeamFilter((prev) => (prev === t.teamId ? null : t.teamId))
-                    }
-                  >
-                    {t.teamName}
-                  </Button>
-                ))}
-              </HStack>
-            </HStack>
-          </ModalHeader>
-          <ModalCloseButton />
-          <ModalBody
-            overflowY="auto"
-            css={{
-              '&::-webkit-scrollbar': { height: '6px' },
-              '&::-webkit-scrollbar-track': { background: 'transparent', borderRadius: '10px' },
-              '&::-webkit-scrollbar-thumb': { background: '#abb8ceff', borderRadius: '10px' },
-              scrollbarWidth: 'thin',
-              scrollbarColor: '#abb8ceff transparent',
-            }}
-            pb={4}
-          >
-            {(() => {
-              const fmtGp = (gp) => {
-                const n = Number(gp);
-                if (!n) return null;
-                if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M gp`;
-                if (n >= 1_000) return `${Math.round(n / 1_000)}K gp`;
-                return `${n} gp`;
-              };
+        teams={teams}
+        activities={allActivities}
+        loading={activitiesLoading}
+        hasMore={hasMore}
+        onLoadMore={handleLoadMore}
+        useUtc={fullHistoryUtc}
+        onUseUtcChange={setFullHistoryUtc}
+        teamFilter={fullHistoryTeamFilter}
+        onTeamFilterChange={setFullHistoryTeamFilter}
+      />
 
-              const keyColorScheme = {
-                bronze: 'orange',
-                silver: 'gray',
-                gold: 'yellow',
-                green: 'green',
-                blue: 'blue',
-                red: 'red',
-                purple: 'purple',
-              };
-
-              const activityConfig = {
-                node_completed: {
-                  label: 'Completed',
-                  color: 'green.500',
-                  scheme: 'green',
-                  icon: FaHistory,
-                },
-                node_uncompleted: {
-                  label: 'Uncompleted',
-                  color: 'red.400',
-                  scheme: 'red',
-                  icon: FaUndo,
-                },
-                node_recompleted: {
-                  label: 'Re-completed',
-                  color: 'yellow.400',
-                  scheme: 'yellow',
-                  icon: FaRedoAlt,
-                },
-                inn_visited: {
-                  label: 'Inn',
-                  color: 'purple.400',
-                  scheme: 'purple',
-                  icon: FaKey,
-                },
-                inn_refunded: {
-                  label: 'Inn Refunded',
-                  color: 'orange.400',
-                  scheme: 'orange',
-                  icon: FaUndo,
-                },
-                gp_gained: {
-                  label: 'GP Gained',
-                  color: 'yellow.300',
-                  scheme: 'yellow',
-                  icon: FaHistory,
-                },
-              };
-
-              const SKIP_TYPES = new Set(['gp_gained']);
-
-              const filtered = allActivities
-                .filter((a) => !SKIP_TYPES.has(a.type))
-                .filter((a) => (fullHistoryTeamFilter ? a.teamId === fullHistoryTeamFilter : true));
-
-              if (activitiesLoading && filtered.length === 0) {
-                return (
-                  <VStack py={6}>
-                    <Text color="gray.400" fontSize="sm">
-                      Loading…
-                    </Text>
-                  </VStack>
-                );
-              }
-
-              if (filtered.length === 0) {
-                return (
-                  <Text color="gray.500" fontSize="sm" textAlign="center" py={8}>
-                    No activity recorded yet.
-                  </Text>
-                );
-              }
-
-              // Group by date
-              const byDate = {};
-              filtered.forEach((a) => {
-                const d = new Date(a.timestamp);
-                const dateKey = fullHistoryUtc
-                  ? d.toISOString().slice(0, 10)
-                  : d.toLocaleDateString(undefined, {
-                      weekday: 'short',
-                      month: 'short',
-                      day: 'numeric',
-                    });
-                if (!byDate[dateKey]) byDate[dateKey] = [];
-                byDate[dateKey].push(a);
-              });
-
-              return (
-                <VStack align="stretch" spacing={4}>
-                  {Object.entries(byDate).map(([date, entries]) => (
-                    <Box key={date}>
-                      <Text
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="gray.400"
-                        textTransform="uppercase"
-                        letterSpacing="wide"
-                        mb={2}
-                      >
-                        {date}
-                      </Text>
-                      <VStack align="stretch" spacing={1}>
-                        {entries.map((a) => {
-                          const team = teams.find((t) => t.teamId === a.teamId);
-                          const cfg = activityConfig[a.type] ?? {
-                            label: a.type,
-                            color: 'gray.500',
-                            scheme: 'gray',
-                            icon: FaHistory,
-                          };
-                          const timeStr = fullHistoryUtc
-                            ? new Date(a.timestamp).toISOString().slice(11, 16) + ' UTC'
-                            : new Date(a.timestamp).toLocaleTimeString([], {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              });
-
-                          // Build reward pills
-                          const pills = [];
-
-                          // GP
-                          const gp =
-                            a.data?.reward ||
-                            a.data?.gpRemoved ||
-                            a.data?.gpRestored ||
-                            a.data?.gpEarned ||
-                            a.data?.amount;
-                          const gpStr = fmtGp(gp);
-                          if (gpStr) {
-                            const isNegative = a.type === 'node_uncompleted';
-                            pills.push(
-                              <Badge key="gp" colorScheme="yellow" variant="subtle" fontSize="xs">
-                                {isNegative ? '−' : '+'}
-                                {gpStr}
-                              </Badge>
-                            );
-                          }
-
-                          // Keys gained
-                          const keyRewards = a.data?.keyRewards || a.data?.keysRestored || [];
-                          keyRewards.forEach((k, i) => {
-                            if (!k?.color || !k?.quantity) return;
-                            pills.push(
-                              <Badge
-                                key={`key-gain-${i}`}
-                                colorScheme={keyColorScheme[k.color?.toLowerCase()] ?? 'gray'}
-                                variant="subtle"
-                                fontSize="xs"
-                              >
-                                +{k.quantity}
-                              </Badge>
-                            );
-                          });
-
-                          // Keys removed
-                          const keysRemoved = a.data?.keysRemoved || [];
-                          keysRemoved.forEach((k, i) => {
-                            if (!k?.color || !k?.quantity) return;
-                            pills.push(
-                              <Badge
-                                key={`key-rm-${i}`}
-                                colorScheme={keyColorScheme[k.color?.toLowerCase()] ?? 'gray'}
-                                variant="outline"
-                                fontSize="xs"
-                              >
-                                −{k.quantity}
-                              </Badge>
-                            );
-                          });
-
-                          // Keys spent at inn
-                          const keysSpent = a.data?.keysSpent || [];
-                          keysSpent.forEach((k, i) => {
-                            if (!k?.color || !k?.quantity) return;
-                            pills.push(
-                              <Badge
-                                key={`key-spent-${i}`}
-                                colorScheme={keyColorScheme[k.color?.toLowerCase()] ?? 'gray'}
-                                variant="outline"
-                                fontSize="xs"
-                              >
-                                −{k.quantity}
-                              </Badge>
-                            );
-                          });
-
-                          // Buffs gained
-                          const buffsGained =
-                            a.data?.buffRewards ||
-                            a.data?.buffsRestored ||
-                            a.data?.buffsEarned ||
-                            [];
-                          buffsGained.forEach((b, i) => {
-                            const name = b?.buffType || b?.name || b;
-                            if (!name) return;
-                            pills.push(
-                              <Badge
-                                key={`buff-gain-${i}`}
-                                colorScheme="purple"
-                                variant="subtle"
-                                fontSize="xs"
-                              >
-                                +{name}
-                              </Badge>
-                            );
-                          });
-
-                          // Consumed buffs (couldn't be removed on uncomplete)
-                          const consumed = a.data?.consumedBuffs || [];
-                          consumed.forEach((b, i) => {
-                            pills.push(
-                              <Badge
-                                key={`consumed-${i}`}
-                                colorScheme="red"
-                                variant="outline"
-                                fontSize="xs"
-                              >
-                                {b} already used
-                              </Badge>
-                            );
-                          });
-
-                          const nodeName =
-                            a.data?.nodeTitle ||
-                            a.data?.innName ||
-                            a.data?.nodeId ||
-                            a.data?.innId ||
-                            '—';
-
-                          return (
-                            <Box
-                              key={a.id}
-                              p={2}
-                              bg="gray.700"
-                              borderRadius="md"
-                              borderLeft="3px solid"
-                              borderLeftColor={cfg.color}
-                            >
-                              <HStack spacing={2} align="flex-start">
-                                <Text
-                                  fontSize="xs"
-                                  color="gray.500"
-                                  flexShrink={0}
-                                  w="50px"
-                                  pt="2px"
-                                >
-                                  {timeStr}
-                                </Text>
-                                <VStack align="start" spacing={1} minW="110px">
-                                  <Badge
-                                    bg="gray.600"
-                                    color="gray.300"
-                                    fontSize="xs"
-                                    flexShrink={0}
-                                  >
-                                    {team?.teamName ?? a.teamId}
-                                  </Badge>
-                                  <Badge
-                                    colorScheme={cfg.scheme}
-                                    fontSize="xs"
-                                    flexShrink={0}
-                                    alignSelf="flex-start"
-                                  >
-                                    {cfg.label}
-                                  </Badge>
-                                </VStack>
-                                <VStack align="start" spacing={1} flex={1} minW={0}>
-                                  <HStack spacing={1} flexWrap="nowrap" minW={0}>
-                                    <Text
-                                      fontSize="sm"
-                                      fontWeight="medium"
-                                      noOfLines={1}
-                                      flex={1}
-                                      minW={0}
-                                    >
-                                      {nodeName}
-                                    </Text>
-                                  </HStack>
-                                  {pills.length > 0 && (
-                                    <HStack spacing={1} flexWrap="wrap">
-                                      {pills}
-                                    </HStack>
-                                  )}
-                                </VStack>
-                              </HStack>
-                            </Box>
-                          );
-                        })}
-                      </VStack>
-                    </Box>
-                  ))}
-                  {hasMore && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      colorScheme="gray"
-                      color="gray.300"
-                      isLoading={activitiesLoading}
-                      onClick={handleLoadMore}
-                      mt={2}
-                    >
-                      Load older entries
-                    </Button>
-                  )}
-                </VStack>
-              );
-            })()}
-          </ModalBody>
-        </ModalContent>
-      </Modal>
-
-      {/* Unlock History Modal */}
-      <Modal
+      <UnlockHistoryModal
         isOpen={isUnlockHistoryOpen}
         onClose={onUnlockHistoryClose}
-        scrollBehavior="inside"
-        size="lg"
-      >
-        <ModalOverlay />
-        <ModalContent bg="gray.800" color="white" maxH={{ base: '90dvh', md: '80vh' }}>
-          <ModalHeader pb={2}>
-            <HStack justify="space-between" align="center" mr={8}>
-              <HStack spacing={2}>
-                <Icon as={FaUnlock} color="teal.400" />
-                <Text>Unlock History</Text>
-              </HStack>
-              <HStack spacing={1}>
-                <Button
-                  size="xs"
-                  variant={!unlockTimeUtc ? 'solid' : 'outline'}
-                  colorScheme={!unlockTimeUtc ? 'teal' : 'gray'}
-                  color={!unlockTimeUtc ? 'white' : 'gray.300'}
-                  onClick={() => setUnlockTimeUtc(false)}
-                >
-                  Local
-                </Button>
-                <Button
-                  size="xs"
-                  variant={unlockTimeUtc ? 'solid' : 'outline'}
-                  colorScheme={unlockTimeUtc ? 'teal' : 'gray'}
-                  color={unlockTimeUtc ? 'white' : 'gray.300'}
-                  onClick={() => setUnlockTimeUtc(true)}
-                >
-                  UTC
-                </Button>
-              </HStack>
-            </HStack>
-          </ModalHeader>
-          <ModalCloseButton />
-          <ModalBody overflowY="auto" pb={4}>
-            {(() => {
-              const nodes = event?.nodes || [];
-              // Flatten all teams' nodeUnlockTimes into a single sorted list
-              const entries = [];
-              teams.forEach((team) => {
-                const unlockTimes = team.nodeUnlockTimes || {};
-                Object.entries(unlockTimes).forEach(([nodeId, timestamp]) => {
-                  const node = nodes.find((n) => n.nodeId === nodeId);
-                  entries.push({ team, nodeId, timestamp, node });
-                });
-              });
-              entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        event={event}
+        teams={teams}
+        useUtc={unlockTimeUtc}
+        onUseUtcChange={setUnlockTimeUtc}
+      />
 
-              if (entries.length === 0) {
-                return (
-                  <Text color="gray.500" fontSize="sm" textAlign="center" py={8}>
-                    No unlock data yet. Timestamps are recorded as nodes are unlocked going forward.
-                  </Text>
-                );
-              }
-
-              // Group by date
-              const byDate = {};
-              entries.forEach((e) => {
-                const d = new Date(e.timestamp);
-                const date = unlockTimeUtc ? d.toISOString().slice(0, 10) : d.toLocaleDateString();
-                if (!byDate[date]) byDate[date] = [];
-                byDate[date].push(e);
-              });
-
-              return (
-                <VStack align="stretch" spacing={4}>
-                  {Object.entries(byDate).map(([date, dateEntries]) => (
-                    <Box key={date}>
-                      <Text
-                        fontSize="xs"
-                        fontWeight="semibold"
-                        color="gray.400"
-                        textTransform="uppercase"
-                        letterSpacing="wide"
-                        mb={2}
-                      >
-                        {date}
-                      </Text>
-                      <VStack align="stretch" spacing={1}>
-                        {dateEntries.map(({ team, nodeId, timestamp, node }, idx) => (
-                          <HStack
-                            key={`${team.teamId}-${nodeId}-${idx}`}
-                            spacing={3}
-                            px={2}
-                            py={1}
-                            borderRadius="md"
-                            _hover={{ bg: 'whiteAlpha.100' }}
-                          >
-                            <Text fontSize="xs" color="gray.500" flexShrink={0} w="72px">
-                              {unlockTimeUtc
-                                ? new Date(timestamp).toISOString().slice(11, 16) + ' UTC'
-                                : new Date(timestamp).toLocaleTimeString([], {
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })}
-                            </Text>
-                            <Badge bg="teal.700" color="teal.200" fontSize="xs" flexShrink={0}>
-                              {team.teamName}
-                            </Badge>
-                            <Text fontSize="sm" color="white" noOfLines={1} flex={1} minW={0}>
-                              {node?.title ?? nodeId}
-                            </Text>
-                          </HStack>
-                        ))}
-                      </VStack>
-                    </Box>
-                  ))}
-                </VStack>
-              );
-            })()}
-          </ModalBody>
-        </ModalContent>
-      </Modal>
       {gpSplitModal}
 
       <InnRefundModal
@@ -1886,70 +1199,16 @@ const AdminQuickActionsPanel = ({
         onRefund={handleRefundInn}
       />
 
-      {/* Grant Team Buff Modal */}
-      <Modal
+      <GrantTeamBuffModal
         isOpen={isGrantBuffOpen}
         onClose={onGrantBuffClose}
-        scrollBehavior="inside"
-        size="md"
-      >
-        <ModalOverlay />
-        <ModalContent bg="gray.800" color="white">
-          <ModalHeader pb={2}>
-            <HStack spacing={2}>
-              <Icon as={FaGift} color="purple.300" />
-              <Text>Grant Team Buff</Text>
-            </HStack>
-            <Text fontSize="xs" fontWeight="normal" color="gray.400" mt={1}>
-              Grants the buff at no cost. Useful for making a team whole after a bug or missed reward.
-            </Text>
-          </ModalHeader>
-          <ModalCloseButton />
-          <ModalBody pb={6}>
-            <VStack spacing={4} align="stretch">
-              <Box>
-                <Text fontSize="sm" fontWeight="semibold" color="white" mb={2}>
-                  Team
-                </Text>
-                <Select
-                  value={grantBuffTeamId}
-                  onChange={(e) => setGrantBuffTeamId(e.target.value)}
-                  bg="whiteAlpha.200"
-                  color="white"
-                  borderColor="purple.400"
-                >
-                  {teams.map((t) => (
-                    <option
-                      key={t.teamId}
-                      value={t.teamId}
-                      style={{ background: '#2D3748', color: 'white' }}
-                    >
-                      {t.teamName}
-                    </option>
-                  ))}
-                </Select>
-              </Box>
-              {(() => {
-                const selectedTeam = teams.find((t) => t.teamId === grantBuffTeamId);
-                if (!selectedTeam) {
-                  return (
-                    <Text fontSize="sm" color="gray.400" textAlign="center">
-                      No team selected.
-                    </Text>
-                  );
-                }
-                return (
-                  <AdminBuffManager
-                    eventId={event.eventId}
-                    team={selectedTeam}
-                    onUpdate={onRefreshEvent}
-                  />
-                );
-              })()}
-            </VStack>
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+        eventId={event.eventId}
+        teams={teams}
+        onUpdate={onRefreshEvent}
+        selectedTeamId={grantBuffTeamId}
+        onSelectedTeamChange={setGrantBuffTeamId}
+      />
+
     </>
   );
 };

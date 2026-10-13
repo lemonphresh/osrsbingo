@@ -39,12 +39,12 @@ These numbers are directional and include tests and migrations where applicable.
 
 | Metric | 2026-10-12 baseline | Current |
 | --- | ---: | ---: |
-| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 194,147 |
-| Client JS/JSX lines | ~134,339 | 134,375 |
+| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 194,165 |
+| Client JS/JSX lines | ~134,339 | 134,393 |
 | Files at least 1,000 lines | 34 | 34 |
 | Files at least 500 lines | 95 | 95 |
 | Files at least 300 lines | 180 | 180 |
-| Client test files | 38 | 43 |
+| Client test files | 38 | 46 |
 | Server test files | 34 | — |
 
 ### Largest production modules at kickoff
@@ -130,10 +130,10 @@ Target: `client/src/organisms/GielinorRush/AdminQuickActions.jsx`
 - [x] Extract unverified-members dialog and its grouping/mention helpers.
 - [x] Extract Discord channel-check dialog and response-state normalization.
 - [ ] Extract rewrite-history tool.
-- [ ] Extract full activity/history dialog.
-- [ ] Extract unlock-history dialog.
+- [x] Replace the duplicated active/post-event activity history dialogs with one shared component and tested derivation helpers.
+- [x] Extract unlock-history dialog and its sorting/date-grouping helpers.
 - [x] Extract inn-refund dialog and its formatting/grouping helpers.
-- [ ] Keep buff granting in its own focused component.
+- [x] Keep buff granting in its own focused, controlled dialog component.
 - [ ] Extract activity grouping/reward-pill calculations into tested pure helpers.
 - [ ] Review whether independent dialogs can own their own disclosure and mutation state.
 
@@ -341,6 +341,9 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | 2026-10-12 | GR admin cleanup 3 | Extracted the Unverified Members dialog, clipboard controls, grouping, and mention generation | Parent 2,315 → 2,182 lines; 4 helper tests added | 41 client suites / 566 tests; production build; affected-file ESLint | — |
 | 2026-10-12 | GR admin cleanup 4 | Extracted the Discord Channel Check dialog and normalized its loading, idle, error, and success states | Parent 2,182 → 2,092 lines; 4 helper tests added | 42 client suites / 570 tests; production build; affected-file ESLint | — |
 | 2026-10-12 | GR admin cleanup 5 | Extracted the Inn Refund dialog while retaining mutation and refresh ownership in the parent; isolated GP formatting and transaction grouping | Parent 2,092 → 1,957 lines; 8 helper tests added | 43 client suites / 578 tests; production build; affected-file ESLint | — |
+| 2026-10-12 | GR admin cleanup 6 | Consolidated duplicate active/post-event Comprehensive Move History renderers; extracted filtering, date grouping, reward pills, and node-label fallbacks | Parent 1,957 → 1,379 lines; 8 helper tests added | 44 client suites / 586 tests; production build; affected-file ESLint | — |
+| 2026-10-12 | GR admin cleanup 7 | Extracted the read-only Unlock History dialog with newest-first sorting, date grouping, node resolution, and timezone formatting | Parent 1,379 → 1,271 lines; 3 helper tests added | 45 client suites / 589 tests; production build; affected-file ESLint | — |
+| 2026-10-12 | GR admin cleanup 8 | Extracted the Grant Team Buff dialog around the existing manager while preserving parent-controlled first-team selection on every open | Parent 1,271 → 1,215 lines; 2 component tests added | 46 client suites / 591 tests; production build; affected-file ESLint | — |
 
 ## Metrics history
 
@@ -354,6 +357,9 @@ Update after each major phase rather than optimizing for raw deletion after ever
 | 2026-10-12 | 193,991 | 34 | 95 | 180 | Unverified Members extraction; parent is now 2,182 lines |
 | 2026-10-12 | 194,065 | 34 | 95 | 180 | Discord Channel Check extraction; parent is now 2,092 lines |
 | 2026-10-12 | 194,147 | 34 | 95 | 180 | Inn Refund extraction; parent is now 1,957 lines |
+| 2026-10-12 | 193,993 | 34 | 95 | 180 | Comprehensive Move History deduplication; parent is now 1,379 lines |
+| 2026-10-12 | 194,068 | 34 | 95 | 180 | Unlock History extraction; parent is now 1,271 lines |
+| 2026-10-12 | 194,165 | 34 | 95 | 180 | Grant Team Buff extraction; parent is now 1,215 lines |
 
 ## Parking lot
 
