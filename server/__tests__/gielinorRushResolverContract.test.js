@@ -44,6 +44,8 @@ const teams = require('../schema/resolvers/gielinorRush/teams');
 const staff = require('../schema/resolvers/gielinorRush/staff');
 const submissions = require('../schema/resolvers/gielinorRush/submissions');
 const buffs = require('../schema/resolvers/gielinorRush/buffs');
+const nodes = require('../schema/resolvers/gielinorRush/nodes');
+const inns = require('../schema/resolvers/gielinorRush/inns');
 
 const EXPECTED_QUERIES = [
   'checkDiscordChannels',
@@ -112,7 +114,7 @@ describe('Gielinor Rush resolver contract', () => {
   test('composes each extracted module without wrappers or replacements', () => {
     expect(resolvers.Query).toBe(queries);
 
-    for (const mutationModule of [lifecycle, teams, staff, submissions, buffs]) {
+    for (const mutationModule of [lifecycle, teams, staff, submissions, buffs, nodes, inns]) {
       for (const [name, resolver] of Object.entries(mutationModule)) {
         expect(resolvers.Mutation[name]).toBe(resolver);
       }

@@ -39,13 +39,13 @@ These numbers are directional and include tests and migrations where applicable.
 
 | Metric | 2026-10-12 baseline | Current |
 | --- | ---: | ---: |
-| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 195,848 |
-| Client JS/JSX lines | ~134,339 | 134,493 |
+| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 197,838 |
+| Client JS/JSX lines | ~134,339 | 135,508 |
 | Files at least 1,000 lines | 34 | 33 |
-| Files at least 500 lines | 95 | 95 |
-| Files at least 300 lines | 180 | 181 |
-| Client test files | 38 | 47 |
-| Server test files | 34 | 41 |
+| Files at least 500 lines | 95 | 96 |
+| Files at least 300 lines | 180 | 186 |
+| Client test files | 38 | 48 |
+| Server test files | 34 | 43 |
 
 ### Largest production modules at kickoff
 
@@ -82,7 +82,7 @@ These are guidelines, not automatic pass/fail rules.
 - [x] Add a Gielinor Rush resolver contract test covering the complete pre-refactor Query/Mutation surface and exact extracted-function composition.
 - [ ] Identify critical flows that lack characterization coverage before their files are split.
 - [ ] Add focused tests for Team Balancer scoring, balancing, and CSV generation.
-- [~] Add focused tests for Gielinor Rush node completion, uncompletion, buffs, and inn transactions. Buff behavior now has direct coverage; node completion/uncompletion and inn transactions remain.
+- [x] Add focused tests for Gielinor Rush node completion, uncompletion, buffs, and inn transactions.
 - [ ] Add focused tests for Battleship admin/staff operations that will be extracted.
 - [ ] Decide on lightweight file-size or complexity guardrails for newly changed files.
 - [ ] Add a short refactor checklist to the PR/review workflow if useful.
@@ -243,12 +243,12 @@ Target: `server/schema/resolvers/GielinorRush.js`
 - [x] Extract event lifecycle mutations. Creation, derived values, Discord confirmation, launch/completion, transactional map generation, updates, and deletion have direct tests.
 - [x] Extract team and staff mutations. Loader/database node lookup, initial team state, creator/admin boundaries, numeric ID normalization, and roster deduplication have direct tests.
 - [x] Extract submission mutations. Creation eligibility, location-group exclusivity, review authorization/state, pub/sub, approval/denial notifications, and notification failure handling have direct tests.
-- [ ] Extract node-state/completion mutations.
+- [x] Extract node-state/completion mutations, including completion repairs, location-group repairs, comments, progress, and in-progress toggling.
 - [x] Extract buff mutations. Application eligibility, quantity reduction, inventory/history persistence, pub/sub failure handling, admin grant/removal, and legacy cleanup have direct tests.
-- [ ] Extract inn mutations and transaction helpers.
-- [ ] Extract activity logging.
+- [x] Extract inn mutations and transaction helpers, retaining the per-team row lock and key-accounting rules.
+- [x] Extract activity logging behind one helper used by node and inn mutations.
 - [ ] Centralize repeated event/team/node loading and validation.
-- [ ] Preserve the current resolver export shape.
+- [x] Preserve the current resolver export shape through the assembled-resolver contract.
 
 ### Other resolvers
 
@@ -353,6 +353,9 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | 2026-10-12 | GR server cleanup 5 | Extracted submission creation/review and shared the location-group completion rule with node mutations | Resolver 1,431 → 1,288 lines; 9 submission tests added | 33 server suites / 962 tests pass; same 6 PostgreSQL suites / 75 tests sandbox-blocked; 67 focused tests; unused-variable audit; syntax, Prettier, diff check | — |
 | 2026-10-12 | GR server safety guard | Added an assembled-resolver contract that locks all 13 queries, all 33 mutations, and direct composition of every extracted function | 2 contract tests added | 34 server suites / 964 tests pass; 69 focused GR tests; same 6 PostgreSQL suites / 75 tests sandbox-blocked | — |
 | 2026-10-12 | GR server cleanup 6 | Extracted all four buff mutations while preserving team-specific state, legacy node cleanup, authorization, and best-effort activity publication | Resolver 1,288 → 1,069 lines; 8 buff tests added | 35 server suites / 972 tests pass; 77 focused GR tests; same 6 PostgreSQL suites / 75 tests sandbox-blocked; resolver contract, unused-variable audit, syntax, Prettier, diff check | — |
+| 2026-10-19 | GR server cleanup 7 | Extracted node completion, uncompletion, silent repair, and shared activity logging while preserving rewards, location exclusivity, notifications, and the resolver API | Resolver 1,069 → 570 lines; 7 node tests added | 8 focused GR suites / 84 tests; resolver contract, syntax, Prettier, diff check | — |
+| 2026-10-19 | GR server cleanup 8 | Finished the node boundary by extracting location repairs, comments, progress, and in-progress toggling | Resolver 570 → 359 lines; 6 node-state tests added | 8 focused GR suites / 90 tests; resolver contract, syntax, Prettier, diff check | — |
+| 2026-10-19 | GR server cleanup 9 | Extracted visit, transactional purchase, and refund workflows, leaving a composition-only parent resolver | Resolver 359 → 24 lines; 6 inn tests added | 9 focused GR suites / 96 tests; resolver contract, syntax, Prettier, diff check | — |
 
 ## Metrics history
 
@@ -377,6 +380,9 @@ Update after each major phase rather than optimizing for raw deletion after ever
 | 2026-10-12 | 195,420 | 33 | 95 | 181 | GR submission extraction reduced the parent resolver to 1,288 lines and centralized its shared location-group rule |
 | 2026-10-12 | 195,540 | 33 | 95 | 181 | Added the assembled GR resolver compatibility contract |
 | 2026-10-12 | 195,848 | 33 | 95 | 181 | GR buff extraction reduced the parent resolver to 1,069 lines and added direct coverage for all four mutations |
+| 2026-10-19 | 197,409 | 33 | 96 | 186 | GR node completion extraction reduced the parent resolver to 570 lines; intervening feature work accounts for the repository-wide growth |
+| 2026-10-19 | 197,545 | 33 | 96 | 186 | Remaining node-state mutations moved out; the parent Gielinor Rush resolver is now 359 lines |
+| 2026-10-19 | 197,838 | 33 | 96 | 186 | Inn workflows extracted; the 24-line parent now only composes focused Gielinor Rush modules |
 
 ## Parking lot
 
