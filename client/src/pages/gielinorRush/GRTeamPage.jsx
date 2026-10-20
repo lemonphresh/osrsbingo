@@ -702,8 +702,6 @@ const GRTeamView = () => {
               <Flex>
                 <EnhancedTeamStats
                   team={team}
-                  allTeams={[]}
-                  totalNodes={nodes.length}
                   availableInns={availableInns}
                   onVisitInn={onAvailableInnsOpen}
                   maxCompletableNodes={maxCompletableNodes}

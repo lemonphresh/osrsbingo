@@ -8,6 +8,7 @@ const { pubsub } = require('../../pubsub');
 const logger = require('../../../utils/logger');
 const { isEventAdminOrRef } = require('./auth');
 const { getCompletedNodeInGroup } = require('./helpers');
+const { loadEventAndTeam } = require('./entities');
 
 module.exports = {
   submitNodeCompletion: async (
@@ -19,13 +20,7 @@ module.exports = {
       `[submitNodeCompletion] eventId=${eventId} teamId=${teamId} nodeId=${nodeId} submittedBy=${submittedByUsername}`
     );
 
-    const [event, team] = await Promise.all([
-      GREvent.findByPk(eventId),
-      GRTeam.findOne({ where: { teamId, eventId } }),
-    ]);
-
-    if (!event) throw new Error('Event not found');
-    if (!team) throw new Error('Team not found');
+    const { event, team } = await loadEventAndTeam(eventId, teamId);
 
     if (event.startDate && new Date() < new Date(event.startDate))
       throw new Error("Event hasn't started yet. Submissions open at the start time.");

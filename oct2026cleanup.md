@@ -39,13 +39,13 @@ These numbers are directional and include tests and migrations where applicable.
 
 | Metric | 2026-10-12 baseline | Current |
 | --- | ---: | ---: |
-| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 197,838 |
-| Client JS/JSX lines | ~134,339 | 135,508 |
+| JS/JSX lines across `client/src`, `server`, and `bot` | ~194,111 | 197,796 |
+| Client JS/JSX lines | ~134,339 | 135,405 |
 | Files at least 1,000 lines | 34 | 33 |
 | Files at least 500 lines | 95 | 96 |
-| Files at least 300 lines | 180 | 186 |
-| Client test files | 38 | 48 |
-| Server test files | 34 | 43 |
+| Files at least 300 lines | 180 | 185 |
+| Client test files | 38 | 49 |
+| Server test files | 34 | 44 |
 
 ### Largest production modules at kickoff
 
@@ -95,9 +95,9 @@ These are guidelines, not automatic pass/fail rules.
 - [x] Remove unused commented GraphQL fragments from `client/src/graphql/mutations.js`.
 - [x] Repair or delete the disabled body of `AvailableTasksStrip.test.jsx`; remove the placeholder `expect(true).toBe(true)` test. Replaced with pure filtering and ordering characterization tests.
 - [x] Remove commented-out mutations, state, and handlers from `AdminQuickActions.jsx` after verifying they are intentionally retired.
-- [ ] Remove retired calculations from `EnhancedTeamStats.jsx` after verification.
-- [ ] Remove empty barrels such as `client/src/atoms/index.js` and `client/src/organisms/index.js`, or make them intentional and used.
-- [ ] Remove unused imports exposed by the cleanup.
+- [x] Remove retired rank/next-team calculations and the placeholder recent-activity signal from `EnhancedTeamStats.jsx`.
+- [x] Remove empty barrels such as `client/src/atoms/index.js` and `client/src/organisms/index.js`, or make them intentional and used.
+- [x] Remove unused imports exposed by the cleanup. Verified the affected Gielinor Rush files with ESLint after the dead-code pass.
 
 ### Exact and near-exact helpers
 
@@ -247,7 +247,7 @@ Target: `server/schema/resolvers/GielinorRush.js`
 - [x] Extract buff mutations. Application eligibility, quantity reduction, inventory/history persistence, pub/sub failure handling, admin grant/removal, and legacy cleanup have direct tests.
 - [x] Extract inn mutations and transaction helpers, retaining the per-team row lock and key-accounting rules.
 - [x] Extract activity logging behind one helper used by node and inn mutations.
-- [ ] Centralize repeated event/team/node loading and validation.
+- [x] Centralize identical parallel event/team/node loading and validation while leaving transaction-, include-, and error-specific reads local.
 - [x] Preserve the current resolver export shape through the assembled-resolver contract.
 
 ### Other resolvers
@@ -356,6 +356,9 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | 2026-10-19 | GR server cleanup 7 | Extracted node completion, uncompletion, silent repair, and shared activity logging while preserving rewards, location exclusivity, notifications, and the resolver API | Resolver 1,069 → 570 lines; 7 node tests added | 8 focused GR suites / 84 tests; resolver contract, syntax, Prettier, diff check | — |
 | 2026-10-19 | GR server cleanup 8 | Finished the node boundary by extracting location repairs, comments, progress, and in-progress toggling | Resolver 570 → 359 lines; 6 node-state tests added | 8 focused GR suites / 90 tests; resolver contract, syntax, Prettier, diff check | — |
 | 2026-10-19 | GR server cleanup 9 | Extracted visit, transactional purchase, and refund workflows, leaving a composition-only parent resolver | Resolver 359 → 24 lines; 6 inn tests added | 9 focused GR suites / 96 tests; resolver contract, syntax, Prettier, diff check | — |
+| 2026-10-20 | GR server cleanup 10 | Centralized the repeated parallel event/team/node lookup boundary across node, inn, and submission mutations | 5 duplicate lookup blocks replaced; 5 entity-loader tests added | 10 focused GR suites / 101 tests; resolver contract, syntax, Prettier, diff check | — |
+| 2026-10-20 | Client dead-code cleanup | Removed the retired team-rank panel, unused props/theme tokens, and false recent-activity placeholder from Gielinor Rush team stats | Component 352 → 180 lines; 2 component tests added | Focused test, affected-file ESLint, Prettier, production build with baseline warnings | — |
+| 2026-10-20 | Client barrel cleanup | Removed the zero-byte `atoms` and `organisms` barrel files after verifying there were no directory-level consumers | 2 unused files removed | Repository import search; production build | — |
 
 ## Metrics history
 
@@ -383,6 +386,8 @@ Update after each major phase rather than optimizing for raw deletion after ever
 | 2026-10-19 | 197,409 | 33 | 96 | 186 | GR node completion extraction reduced the parent resolver to 570 lines; intervening feature work accounts for the repository-wide growth |
 | 2026-10-19 | 197,545 | 33 | 96 | 186 | Remaining node-state mutations moved out; the parent Gielinor Rush resolver is now 359 lines |
 | 2026-10-19 | 197,838 | 33 | 96 | 186 | Inn workflows extracted; the 24-line parent now only composes focused Gielinor Rush modules |
+| 2026-10-20 | 197,899 | 33 | 96 | 186 | Shared entity-loader boundary completes the planned Gielinor Rush resolver decomposition |
+| 2026-10-20 | 197,796 | 33 | 96 | 185 | Retired Gielinor Rush team-stat calculations and placeholder UI removed; focused display coverage added |
 
 ## Parking lot
 

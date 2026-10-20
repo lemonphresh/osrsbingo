@@ -1,8 +1,9 @@
-const { GREvent, GRTeam, GRNode } = require('../../../db/models');
+const { GREvent, GRTeam } = require('../../../db/models');
 const { createBuff } = require('../../../utils/gielinorRush/buffHelpers');
 const logger = require('../../../utils/logger');
 const { isEventAdminOrRef, canPerformTeamAction } = require('./auth');
 const { logGRActivity } = require('./activity');
+const { loadEventTeamNode } = require('./entities');
 
 module.exports = {
   visitInn: async (_, { eventId, teamId, nodeId }, context) => {
@@ -14,15 +15,7 @@ module.exports = {
       throw new Error('Not authorized. You must be a member of this team.');
     }
 
-    const [event, team, node] = await Promise.all([
-      GREvent.findByPk(eventId),
-      GRTeam.findOne({ where: { teamId, eventId } }),
-      GRNode.findByPk(nodeId),
-    ]);
-
-    if (!event) throw new Error('Event not found');
-    if (!team) throw new Error('Team not found');
-    if (!node || node.eventId !== eventId) throw new Error('Node not found');
+    const { event, team, node } = await loadEventTeamNode(eventId, teamId, nodeId);
 
     if (event.startDate && new Date() < new Date(event.startDate))
       throw new Error("Event hasn't started yet.");

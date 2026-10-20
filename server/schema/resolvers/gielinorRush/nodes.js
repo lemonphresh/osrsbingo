@@ -10,6 +10,7 @@ const logger = require('../../../utils/logger');
 const { isEventAdminOrRef, canPerformTeamAction } = require('./auth');
 const { getCompletedNodeInGroup } = require('./helpers');
 const { logGRActivity } = require('./activity');
+const { loadEventTeamNode } = require('./entities');
 
 module.exports = {
   adminCompleteNode: async (_, { eventId, teamId, nodeId }, context) => {
@@ -21,15 +22,7 @@ module.exports = {
     const isAdmin = await isEventAdminOrRef(context.user.id, eventId);
     if (!isAdmin) throw new Error('Not authorized. Admin or ref access required.');
 
-    const [event, team, node] = await Promise.all([
-      GREvent.findByPk(eventId),
-      GRTeam.findOne({ where: { teamId, eventId } }),
-      GRNode.findByPk(nodeId),
-    ]);
-
-    if (!event) throw new Error('Event not found');
-    if (!team) throw new Error('Team not found');
-    if (!node || node.eventId !== eventId) throw new Error('Node not found');
+    const { event, team, node } = await loadEventTeamNode(eventId, teamId, nodeId);
 
     const nodes = context.loaders ? await context.loaders.nodesByEventId.load(eventId) : [];
 
@@ -243,15 +236,7 @@ module.exports = {
     const isAdmin = await isEventAdminOrRef(context.user.id, eventId);
     if (!isAdmin) throw new Error('Not authorized. Admin or ref access required.');
 
-    const [event, team, node] = await Promise.all([
-      GREvent.findByPk(eventId),
-      GRTeam.findOne({ where: { teamId, eventId } }),
-      GRNode.findByPk(nodeId),
-    ]);
-
-    if (!event) throw new Error('Event not found');
-    if (!team) throw new Error('Team not found');
-    if (!node || node.eventId !== eventId) throw new Error('Node not found');
+    const { event, team, node } = await loadEventTeamNode(eventId, teamId, nodeId);
 
     if (!team.completedNodes?.includes(nodeId)) {
       throw new Error('Node is not completed');
@@ -367,15 +352,7 @@ module.exports = {
     const isAdmin = await isEventAdminOrRef(context.user.id, eventId);
     if (!isAdmin) throw new Error('Not authorized. Admin or ref access required.');
 
-    const [event, team, node] = await Promise.all([
-      GREvent.findByPk(eventId),
-      GRTeam.findOne({ where: { teamId, eventId } }),
-      GRNode.findByPk(nodeId),
-    ]);
-
-    if (!event) throw new Error('Event not found');
-    if (!team) throw new Error('Team not found');
-    if (!node || node.eventId !== eventId) throw new Error('Node not found');
+    const { event, team, node } = await loadEventTeamNode(eventId, teamId, nodeId);
 
     if (team.completedNodes?.includes(nodeId)) {
       throw new Error('Node is already completed');
