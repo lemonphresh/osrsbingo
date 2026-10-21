@@ -102,10 +102,10 @@ These are guidelines, not automatic pass/fail rules.
 ### Exact and near-exact helpers
 
 - [x] Consolidate Champion Forge `calcCountdown` / `useCountdown` implementations.
-- [ ] Use the canonical Battleship `coordLabel` implementation everywhere.
+- [x] Use the canonical Battleship `coordLabel` implementation everywhere.
 - [x] Consolidate Discord ID validation across client team/member administration.
 - [ ] Consolidate date/time/duration formatting where semantics actually match.
-- [ ] Consolidate GP and compact-number formatting where semantics actually match.
+- [~] Consolidate GP and compact-number formatting where semantics actually match. The Gielinor Rush million-based displays now use shared helpers; threshold-based activity/history formats remain intentionally separate pending their own pass.
 - [ ] Consolidate CSV escaping and browser download behavior.
 - [ ] Consolidate repeated status labels and color maps by feature.
 - [ ] Consolidate repeated Battleship theme tokens.
@@ -359,6 +359,8 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | 2026-10-20 | GR server cleanup 10 | Centralized the repeated parallel event/team/node lookup boundary across node, inn, and submission mutations | 5 duplicate lookup blocks replaced; 5 entity-loader tests added | 10 focused GR suites / 101 tests; resolver contract, syntax, Prettier, diff check | — |
 | 2026-10-20 | Client dead-code cleanup | Removed the retired team-rank panel, unused props/theme tokens, and false recent-activity placeholder from Gielinor Rush team stats | Component 352 → 180 lines; 2 component tests added | Focused test, affected-file ESLint, Prettier, production build with baseline warnings | — |
 | 2026-10-20 | Client barrel cleanup | Removed the zero-byte `atoms` and `organisms` barrel files after verifying there were no directory-level consumers | 2 unused files removed | Repository import search; production build | — |
+| 2026-10-20 | Battleship helper cleanup | Replaced the admin and referee pages' local coordinate-label functions with the tested client helper | 2 duplicate functions removed; all Battleship consumers now use one implementation | 63 helper tests; affected-file ESLint; production build; diff check | — |
+| 2026-10-20 | GR client cleanup 11 | Centralized the two million-based GP display contracts while preserving their distinct zero labels | 8 local formatters removed; 1 shared helper and 6 focused assertions added | 2 focused suites / 39 tests; affected-file ESLint; production build; diff check | — |
 
 ## Metrics history
 

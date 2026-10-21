@@ -29,6 +29,7 @@ import { StarIcon } from '@chakra-ui/icons';
 import { useMutation } from '@apollo/client';
 import { PURCHASE_INN_REWARD } from '../../graphql/mutations';
 import { GET_GR_TEAM } from '../../graphql/queries';
+import { formatGPInMillions } from '../../utils/grHelpers';
 
 // Mirrors the icon logic from BuffInventory / NodeDetailModal
 const getBuffIcon = (buffType = '') => {
@@ -133,8 +134,6 @@ export default function InnModal({
     team?.members?.some(
       (m) => m.discordUserId?.toString() === currentUser.discordUserId?.toString()
     );
-
-  const formatGP = (gp) => (gp / 1000000).toFixed(1) + 'M';
 
   const hasAlreadyPurchased = team.innTransactions?.some((t) => t.nodeId === node.nodeId);
   const availableRewards = node.availableRewards || [];
@@ -384,7 +383,7 @@ export default function InnModal({
                                 color={currentColors.green.base}
                                 fontSize="lg"
                               >
-                                {formatGP(reward.payout)} GP
+                                {formatGPInMillions(reward.payout)} GP
                               </Text>
                             </HStack>
 

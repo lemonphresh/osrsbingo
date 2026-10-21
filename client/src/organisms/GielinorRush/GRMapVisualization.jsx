@@ -21,7 +21,7 @@ import { CheckIcon, CloseIcon, CopyIcon, ChevronDownIcon, ChevronUpIcon } from '
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { RedactedText } from '../../molecules/GielinorRush/RedactedGRInfo';
-import { OBJECTIVE_TYPES, userHasNeverSubmitted } from '../../utils/grHelpers';
+import { formatGP, OBJECTIVE_TYPES, userHasNeverSubmitted } from '../../utils/grHelpers';
 import Casket from '../../assets/casket.png';
 import { convertCoordinates, getMapBounds } from '../../utils/mapConfig';
 import useContentRegistry from '../../hooks/useContentRegistry';
@@ -361,11 +361,6 @@ const GRMapVisualization = ({
 
     return colors.gray;
   };
-  const formatGP = (gp) => {
-    if (!gp) return '0';
-    return (gp / 1000000).toFixed(1) + 'M';
-  };
-
   const getNodePosition = (node, allNodes) => {
     const basePosition = convertCoordinates(node.coordinates.x, node.coordinates.y);
 

@@ -3,12 +3,11 @@ import { StoryPage, StoryLayout } from '../StoryLayout';
 import { Box, HStack, Text, Badge, Icon, Flex, Progress, useColorMode } from '@chakra-ui/react';
 import { FaCoins } from 'react-icons/fa';
 import GemTitle from '../../atoms/GemTitle';
-import { OBJECTIVE_TYPES } from '../../utils/grHelpers';
+import { formatGPInMillions as formatGP, OBJECTIVE_TYPES } from '../../utils/grHelpers';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 const sectionBg = 'rgb(0, 80, 80)';
-const formatGP = (gp) => (gp / 1_000_000).toFixed(1) + 'M';
 
 const GROUP_COLORS = ['red', 'blue', 'yellow', 'green', 'orange', 'teal', 'purple', 'cyan', 'pink'];
 const GROUP_SHAPES = ['◆', '▲', '●', '■', '★', '⬟', '⬢', '✦', '❖'];

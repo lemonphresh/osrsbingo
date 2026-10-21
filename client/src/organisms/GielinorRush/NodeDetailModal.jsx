@@ -30,7 +30,7 @@ import ProgressiveStartTutorial from './ProgressiveStartTutorial';
 import { FaDiscord } from 'react-icons/fa';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useMemo } from 'react';
-import { userHasNeverSubmitted } from '../../utils/grHelpers';
+import { formatGPInMillions, userHasNeverSubmitted } from '../../utils/grHelpers';
 import { useToastContext } from '../../providers/ToastProvider';
 import AcceptableDropsList, { getAcceptableDropsForNode } from './AcceptableDropsList';
 import useContentRegistry from '../../hooks/useContentRegistry';
@@ -84,10 +84,6 @@ export default function NodeDetailModal({
     isTeamMember &&
     showTutorial &&
     userHasNeverSubmitted(team, currentUser);
-
-  const formatGP = (gp) => {
-    return (gp / 1000000).toFixed(1) + 'M';
-  };
 
   const getObjectiveText = (objective) => {
     if (!objective) return null;
@@ -300,7 +296,7 @@ export default function NodeDetailModal({
                   </VStack>
                   <VStack ml={2} align="start" spacing={2}>
                     <Text fontWeight="semibold" color={currentColors.green.base}>
-                      {formatGP(node.rewards?.gp || 0)} GP
+                      {formatGPInMillions(node.rewards?.gp || 0)} GP
                     </Text>
                     {node.rewards?.keys && node.rewards.keys?.length > 0 && (
                       <HStack>

@@ -11,6 +11,8 @@ const formatGP = (gp) => {
   return (gp / 1000000).toFixed(1) + 'M';
 };
 
+const formatGPInMillions = (gp) => `${(Number(gp) / 1000000).toFixed(1)}M`;
+
 const formatObjectiveAmount = (node) => {
   if (!node?.objective) return '—';
   const q = node.objective.quantity ?? 0;
@@ -56,5 +58,6 @@ export {
   applyTeamBuffToNode,
   userHasNeverSubmitted,
   formatGP,
+  formatGPInMillions,
   formatObjectiveAmount,
 };

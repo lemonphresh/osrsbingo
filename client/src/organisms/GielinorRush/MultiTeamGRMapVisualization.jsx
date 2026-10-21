@@ -26,7 +26,7 @@ import { ChevronDownIcon, ChevronUpIcon } from '@chakra-ui/icons';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { RedactedText } from '../../molecules/GielinorRush/RedactedGRInfo';
-import { OBJECTIVE_TYPES } from '../../utils/grHelpers';
+import { formatGP, OBJECTIVE_TYPES } from '../../utils/grHelpers';
 import Casket from '../../assets/casket.png';
 import { convertCoordinates, getMapBounds } from '../../utils/mapConfig';
 import LiveActivityFeed from './LiveActivityFeed';
@@ -517,10 +517,6 @@ const MultiTeamGRMapVisualization = ({
     if (team) handleTeamClick(team);
   }, [highlightedTeamId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const formatGP = (gp) => {
-    if (!gp) return '0';
-    return (gp / 1000000).toFixed(1) + 'M';
-  };
   const MapClickHandler = () => {
     useMapEvents({
       click: (e) => {

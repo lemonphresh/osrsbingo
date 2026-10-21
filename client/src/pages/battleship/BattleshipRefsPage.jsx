@@ -58,6 +58,7 @@ import {
   playSubmissionDenied,
   warmUpAudio,
 } from '../../utils/soundEngine';
+import { coordLabel } from '../../utils/battleship/bsClientHelpers';
 import { formatBSActiveTaskProgress } from '../../utils/battleship/bsRefActiveTasks';
 
 const GREEN = '#4ade80';
@@ -66,11 +67,6 @@ const DIM = '#6b9e78';
 function formatTime(iso) {
   if (!iso) return '—';
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
-function coordLabel(row, col) {
-  if (row == null || col == null) return '?';
-  return `${String.fromCharCode(65 + col)}${row + 1}`;
 }
 
 // ── Inline screenshot thumbnail with a click-to-expand modal (matches Rainbow's) ─

@@ -14,7 +14,7 @@ import {
   Tr,
 } from '@chakra-ui/react';
 import { CopyIcon, TriangleDownIcon, TriangleUpIcon } from '@chakra-ui/icons';
-import { formatObjectiveAmount } from '../../utils/grHelpers';
+import { formatGPInMillions, formatObjectiveAmount } from '../../utils/grHelpers';
 import ScrollableTableContainer from '../../atoms/ScrollableTableContainer';
 
 const COLUMNS = [
@@ -31,11 +31,6 @@ const COLUMNS = [
   { col: 'prereqs', label: 'Prereqs', isNumeric: true },
   { col: 'unlocks', label: 'Unlocks', isNumeric: true },
 ];
-
-const formatGPLocal = (gp) => {
-  if (!gp) return '0.0M';
-  return (gp / 1000000).toFixed(1) + 'M';
-};
 
 const AllNodesTab = ({ nodes, nodeSort, onSort, currentColors, colorMode }) => (
   <Box
@@ -161,11 +156,11 @@ const AllNodesTab = ({ nodes, nodeSort, onSort, currentColors, colorMode }) => (
                     node.availableRewards?.length > 0 ? (
                       <Tooltip label="Inn trade rewards (min - max)">
                         <Text whiteSpace="nowrap">
-                          {formatGPLocal(
+                          {formatGPInMillions(
                             Math.min(...node.availableRewards.map((r) => r.payout))
                           )}{' '}
                           -{' '}
-                          {formatGPLocal(
+                          {formatGPInMillions(
                             Math.max(...node.availableRewards.map((r) => r.payout))
                           )}
                         </Text>
@@ -174,7 +169,7 @@ const AllNodesTab = ({ nodes, nodeSort, onSort, currentColors, colorMode }) => (
                       '—'
                     )
                   ) : gp ? (
-                    formatGPLocal(gp)
+                    formatGPInMillions(gp)
                   ) : (
                     '0.0M'
                   )}

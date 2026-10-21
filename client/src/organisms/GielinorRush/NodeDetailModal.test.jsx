@@ -70,6 +70,7 @@ jest.mock('../../hooks/useThemeColors', () => ({
 
 
 jest.mock('../../utils/grHelpers', () => ({
+  formatGPInMillions: (gp) => `${(Number(gp) / 1000000).toFixed(1)}M`,
   userHasNeverSubmitted: () => false,
 }));
 

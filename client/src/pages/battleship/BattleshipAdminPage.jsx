@@ -51,6 +51,7 @@ import useDiscordUsernames from '../../hooks/useBSDiscordUsernames';
 import { fetchDiscordUsers } from '../../hooks/useDiscordUser';
 import useBSColorblindMode from '../../hooks/useBSColorblindMode';
 import { getBSColorPalette, getBSTeamColor } from '../../utils/battleship/bsColorPalette';
+import { coordLabel } from '../../utils/battleship/bsClientHelpers';
 import { BSPlacementMiniBoard } from '../../organisms/battleship/BSPlacementView';
 import {
   GET_BS_PLACEMENT_SUGGESTIONS,
@@ -84,11 +85,6 @@ const DIM = '#6b9e78';
 const BG = '#060f0a';
 const CARD_BG = '#091a10';
 const BORDER = '#1a4028';
-
-const COL_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
-function coordLabel(row, col) {
-  return `${COL_LABELS[col] ?? col}${row + 1}`;
-}
 
 function fmtDateTime(iso) {
   if (!iso) return '?';

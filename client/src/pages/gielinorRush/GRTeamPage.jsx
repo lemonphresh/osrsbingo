@@ -43,7 +43,7 @@ import Section from '../../atoms/Section';
 import GRMapVisualization from '../../organisms/GielinorRush/GRMapVisualization';
 import GemTitle from '../../atoms/GemTitle';
 import BuffInventory from '../../organisms/GielinorRush/GRBuffInventory';
-import { applyTeamBuffToNode } from '../../utils/grHelpers';
+import { applyTeamBuffToNode, formatGPInMillions } from '../../utils/grHelpers';
 import { useAuth } from '../../providers/AuthProvider';
 import { MdOutlineArrowBack } from 'react-icons/md';
 import { useCallback } from 'react';
@@ -187,8 +187,6 @@ const GRTeamView = () => {
   const accessCheck = checkTeamAccess();
   const isPreEvent =
     event?.status === 'PUBLIC' && event?.startDate && new Date() < new Date(event.startDate);
-  const formatGP = (gp) => (gp / 1000000).toFixed(1) + 'M';
-
   const getNodeStatus = (node) => {
     if (!team) return 'locked';
     if (team.completedNodes?.includes(node.nodeId)) return 'completed';
@@ -753,7 +751,7 @@ const GRTeamView = () => {
             getNodeBadge={getNodeBadge}
             handleNodeClick={handleNodeClick}
             handleOpenBuffModal={handleOpenBuffModal}
-            formatGP={formatGP}
+            formatGP={formatGPInMillions}
             currentColors={currentColors}
             colorMode={colorMode}
           />

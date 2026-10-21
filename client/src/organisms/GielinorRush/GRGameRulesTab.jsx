@@ -33,6 +33,7 @@ import {
   WarningIcon,
 } from '@chakra-ui/icons';
 import GRBuffInfoModal from './GRBuffInfoModal';
+import { formatGP } from '../../utils/grHelpers';
 
 const GameRulesTab = ({ colorMode, currentColors, event }) => {
   const {
@@ -40,11 +41,6 @@ const GameRulesTab = ({ colorMode, currentColors, event }) => {
     onOpen: onBuffModalOpen,
     onClose: onBuffModalClose,
   } = useDisclosure();
-
-  const formatGP = (gp) => {
-    if (!gp) return '0';
-    return (gp / 1000000).toFixed(1) + 'M';
-  };
 
   return (
     <VStack spacing={6} align="stretch" mx={[1, 2, 4]} mb={4}>
