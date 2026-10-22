@@ -52,6 +52,7 @@ import { fetchDiscordUsers } from '../../hooks/useDiscordUser';
 import useBSColorblindMode from '../../hooks/useBSColorblindMode';
 import { getBSColorPalette, getBSTeamColor } from '../../utils/battleship/bsColorPalette';
 import { coordLabel } from '../../utils/battleship/bsClientHelpers';
+import { downloadCsvFile, serializeCsvRows } from '../../utils/csv';
 import { BSPlacementMiniBoard } from '../../organisms/battleship/BSPlacementView';
 import {
   GET_BS_PLACEMENT_SUGGESTIONS,
@@ -92,26 +93,6 @@ function fmtDateTime(iso) {
   const day = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
   const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   return `${day} ${time}`;
-}
-
-// Wrap a CSV field: double-quote everything, escape internal quotes. Simpler
-// than "quote only if needed" and reliably safe for Excel/Sheets import.
-function csvCell(value) {
-  const s = value == null ? '' : String(value);
-  return `"${s.replace(/"/g, '""')}"`;
-}
-
-function triggerDownload(filename, csv) {
-  // Prefix with BOM so Excel recognizes UTF-8 without prompting.
-  const blob = new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
 }
 
 // Builds a CSV row per shot in the log, enriched with team names, coord
@@ -181,12 +162,10 @@ function buildShotLogCsv({ event, shotLog, teams }) {
       shipLabel,
       taskLabel,
       metricLabel,
-    ]
-      .map(csvCell)
-      .join(',');
+    ];
   });
 
-  return [header.map(csvCell).join(','), ...rows].join('\n');
+  return serializeCsvRows([header, ...rows], { quoteAll: true, lineEnding: '\n' });
 }
 
 function safeFilename(name) {
@@ -2712,9 +2691,10 @@ export default function BattleshipAdminPage() {
                       onClick={() => {
                         const csv = buildShotLogCsv({ event, shotLog, teams });
                         const stamp = new Date().toISOString().slice(0, 10);
-                        triggerDownload(
+                        downloadCsvFile(
                           `${safeFilename(event.eventName)}-shot-log-${stamp}.csv`,
-                          csv
+                          csv,
+                          { includeBom: true }
                         );
                       }}
                       _hover={{ bg: CARD_BG, borderColor: GREEN }}

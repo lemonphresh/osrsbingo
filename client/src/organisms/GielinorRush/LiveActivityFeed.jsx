@@ -16,6 +16,7 @@ import { CheckCircleIcon, TimeIcon, StarIcon } from '@chakra-ui/icons';
 import { FaCrown, FaFire, FaTrophy, FaCoins } from 'react-icons/fa';
 import { useActivityFeed } from '../../hooks/useActivityFeed';
 import { useToastContext } from '../../providers/ToastProvider';
+import { formatCompactGP } from '../../utils/grHelpers';
 
 const playNotificationSound = () => {
   try {
@@ -111,13 +112,6 @@ const LiveActivityFeed = ({
       return (words[0][0] + words[1][0]).toUpperCase();
     }
     return teamName.substring(0, 2).toUpperCase();
-  };
-
-  const formatGP = (gp) => {
-    if (!gp) return '0';
-    if (gp >= 1000000) return (gp / 1000000).toFixed(1) + 'M';
-    if (gp >= 1000) return (gp / 1000).toFixed(0) + 'K';
-    return gp.toString();
   };
 
   const triggerConfetti = useCallback(() => {
@@ -373,7 +367,7 @@ const LiveActivityFeed = ({
             : activity.difficulty === 5
             ? 'Long'
             : '';
-        return `${diffText} ${activity.nodeTitle} (+${formatGP(activity.reward)} GP)`;
+        return `${diffText} ${activity.nodeTitle} (+${formatCompactGP(activity.reward)} GP)`;
       case 'inn_visited':
         const keysText = Array.isArray(activity.keysSpent)
           ? `${activity.keysSpent.reduce((sum, k) => sum + k.quantity, 0)} keys`
@@ -381,7 +375,7 @@ const LiveActivityFeed = ({
         if (!keysText) {
           return;
         }
-        return `Spent ${keysText} for ${formatGP(activity.gpEarned)} GP`;
+        return `Spent ${keysText} for ${formatCompactGP(activity.gpEarned)} GP`;
       case 'submission_approved':
         return `${activity.nodeTitle} submission approved by ${activity.reviewedBy}`;
       case 'submission_denied':
@@ -391,9 +385,11 @@ const LiveActivityFeed = ({
       case 'buff_applied':
         return `Applied ${activity.buffName} to ${activity.nodeName}`;
       case 'gp_gained':
-        return `+${formatGP(activity.amount)} GP (Total: ${formatGP(activity.newTotal)})`;
+        return `+${formatCompactGP(activity.amount)} GP (Total: ${formatCompactGP(
+          activity.newTotal
+        )})`;
       case 'team_victory':
-        return `Completed all nodes with ${formatGP(activity.finalGP)} GP! ${
+        return `Completed all nodes with ${formatCompactGP(activity.finalGP)} GP! ${
           activity.isFirstToFinish ? '🥇 First to finish!' : ''
         }`;
       default:

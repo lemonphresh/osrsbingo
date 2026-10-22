@@ -1,4 +1,4 @@
-import { formatGP, formatGPInMillions } from './grHelpers';
+import { formatCompactGP, formatGP, formatGPInMillions } from './grHelpers';
 
 describe('Gielinor Rush GP formatting', () => {
   describe('formatGP', () => {
@@ -21,6 +21,20 @@ describe('Gielinor Rush GP formatting', () => {
 
     test('accepts numeric strings from GraphQL scalar fields', () => {
       expect(formatGPInMillions('1250000')).toBe('1.3M');
+    });
+  });
+
+  describe('formatCompactGP', () => {
+    test.each([
+      [undefined, '0'],
+      [0, '0'],
+      [999, '999'],
+      [1_499, '1K'],
+      [1_500, '2K'],
+      [1_250_000, '1.3M'],
+      ['2500000', '2.5M'],
+    ])('formats %p as %s', (amount, expected) => {
+      expect(formatCompactGP(amount)).toBe(expected);
     });
   });
 });

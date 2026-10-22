@@ -1,18 +1,12 @@
 import { Box, VStack, HStack, Text, Spinner, Center } from '@chakra-ui/react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@apollo/client';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   GET_GROUP_DASHBOARD,
   GET_GROUP_DASHBOARD_PROGRESS,
 } from '../../graphql/groupDashboardOperations';
 import GroupGoalCard from '../../organisms/GroupDashboard/GroupGoalCard';
-
-function fmt(v) {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1_000) return `${(v / 1_000).toFixed(0)}K`;
-  return v?.toLocaleString() ?? '0';
-}
 
 function GoalProgressPanel({ event, accentColor }) {
   const { data, loading } = useQuery(GET_GROUP_DASHBOARD_PROGRESS, {

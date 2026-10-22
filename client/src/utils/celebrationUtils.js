@@ -1,3 +1,5 @@
+import { formatCompactGP } from './grHelpers';
+
 const getViewportCenter = () => ({
   x: document.documentElement.clientWidth / 2,
   y: document.documentElement.clientHeight / 3,
@@ -321,7 +323,7 @@ export const celebrateSubmissionApproved = (nodeTitle, gpReward) => {
 
   if (gpReward) {
     setTimeout(() => {
-      triggerRewardFloat(`Submission approved! +${formatGP(gpReward)} GP`);
+      triggerRewardFloat(`Submission approved! +${formatCompactGP(gpReward)} GP`);
     }, 300);
   }
 };
@@ -337,7 +339,7 @@ export const celebrateNodeCompleted = (nodeTitle, gpReward, keysEarned) => {
 
   if (gpReward) {
     setTimeout(() => {
-      triggerRewardFloat(`Node completed! +${formatGP(gpReward)} GP`);
+      triggerRewardFloat(`Node completed! +${formatCompactGP(gpReward)} GP`);
     }, 400);
   }
 
@@ -354,12 +356,4 @@ export const celebrateNodeCompleted = (nodeTitle, gpReward, keysEarned) => {
 export const celebrateSubmissionDenied = () => {
   playDenialSound();
   // No confetti for denials, just the sound
-};
-
-// Helper
-const formatGP = (gp) => {
-  if (!gp) return '0';
-  if (gp >= 1000000) return (gp / 1000000).toFixed(1) + 'M';
-  if (gp >= 1000) return (gp / 1000).toFixed(0) + 'K';
-  return gp.toString();
 };

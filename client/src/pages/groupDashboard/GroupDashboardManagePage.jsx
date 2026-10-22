@@ -60,6 +60,7 @@ import {
   DELETE_GROUP_DASHBOARD,
   SET_EVENT_WOM_START_BUFFER,
 } from '../../graphql/groupDashboardOperations';
+import { formatDashboardValue } from '../../utils/groupDashboardFormatters';
 import GroupGoalEventEditor from '../../organisms/GroupDashboard/GroupGoalEventEditor';
 import GroupDiscordSetup from '../../organisms/GroupDashboard/GroupDiscordSetup';
 import GroupThemeEditor from '../../organisms/GroupDashboard/GroupThemeEditor';
@@ -89,12 +90,6 @@ function isArchivedEvent(event) {
   const grace = new Date(event.endDate);
   grace.setDate(grace.getDate() + ARCHIVE_GRACE_DAYS);
   return new Date() > grace;
-}
-
-function fmt(v) {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1_000) return `${(v / 1_000).toFixed(0)}K`;
-  return v?.toLocaleString() ?? '0';
 }
 
 // ── Rerun form ───────────────────────────────────────────────────────────────
@@ -290,10 +285,10 @@ function ArchivedEventModal({ event, isOpen, onClose }) {
                       </Box>
                       <HStack justify="space-between">
                         <Text fontSize="xs" color="gray.500">
-                          {fmt(prog.current)} gained
+                          {formatDashboardValue(prog.current)} gained
                         </Text>
                         <Text fontSize="xs" color="gray.500">
-                          target: {fmt(prog.target)}
+                          target: {formatDashboardValue(prog.target)}
                         </Text>
                       </HStack>
                     </Box>
@@ -374,7 +369,7 @@ function ArchivedEventModal({ event, isOpen, onClose }) {
                               color="gray.300"
                               fontFamily="mono"
                             >
-                              {fmt(c.value)}
+                              {formatDashboardValue(c.value)}
                             </Text>
                             <Text w="40px" textAlign="right" fontSize="xs" color="gray.500">
                               {c.percent.toFixed(1)}%
@@ -1054,7 +1049,7 @@ function EventRow({
                   </Text>
                 )}
                 <Text fontSize="xs" color="gray.500" flexShrink={0} fontFamily="mono">
-                  target: {fmt(g.target)}
+                  target: {formatDashboardValue(g.target)}
                 </Text>
               </HStack>
             ))}

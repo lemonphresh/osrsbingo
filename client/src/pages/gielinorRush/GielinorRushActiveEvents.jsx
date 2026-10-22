@@ -21,6 +21,7 @@ import EternalGem from '../../assets/gemoji.png';
 import { formatDisplayDate } from '../../utils/dateUtils';
 import usePageTitle from '../../hooks/usePageTitle';
 import { useAuth } from '../../providers/AuthProvider';
+import { formatCompactGP } from '../../utils/grHelpers';
 
 const c = {
   purple: { base: '#7D5FFF' },
@@ -31,13 +32,6 @@ const c = {
 };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
-
-function formatGP(val) {
-  const n = Number(val || 0);
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)}K`;
-  return n.toLocaleString();
-}
 
 function formatCountdown(endDate, now) {
   const ms = new Date(endDate) - now;
@@ -206,7 +200,7 @@ const EventCard = ({ event, isCompleted, isUpcoming, now, onClick, isLoading, my
         {/* Stats row */}
         <HStack spacing={0} mb={4} bg="whiteAlpha.50" borderRadius="lg" overflow="hidden">
           {[
-            { label: 'GP pot', value: `${formatGP(totalGP)}`, color: 'yellow.400' },
+            { label: 'GP pot', value: `${formatCompactGP(totalGP)}`, color: 'yellow.400' },
             { label: 'locations', value: totalNodes, color: c.textColor },
             { label: 'teams', value: event.teams?.length ?? 0, color: c.purple.base },
           ].map(({ label, value, color }, i) => (
@@ -252,7 +246,7 @@ const EventCard = ({ event, isCompleted, isUpcoming, now, onClick, isLoading, my
                   </Text>
                 </HStack>
                 <Text fontSize="xs" color="yellow.400" fontFamily="mono" flexShrink={0}>
-                  {formatGP(team.currentPot)} gp
+                  {formatCompactGP(team.currentPot)} gp
                 </Text>
               </HStack>
             ))}

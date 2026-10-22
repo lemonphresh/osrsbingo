@@ -13,6 +13,14 @@ const formatGP = (gp) => {
 
 const formatGPInMillions = (gp) => `${(Number(gp) / 1000000).toFixed(1)}M`;
 
+const formatCompactGP = (gp) => {
+  const amount = Number(gp);
+  if (!amount) return '0';
+  if (amount >= 1000000) return `${(amount / 1000000).toFixed(1)}M`;
+  if (amount >= 1000) return `${Math.round(amount / 1000)}K`;
+  return amount.toLocaleString();
+};
+
 const formatObjectiveAmount = (node) => {
   if (!node?.objective) return '—';
   const q = node.objective.quantity ?? 0;
@@ -57,6 +65,7 @@ export {
   OBJECTIVE_TYPES,
   applyTeamBuffToNode,
   userHasNeverSubmitted,
+  formatCompactGP,
   formatGP,
   formatGPInMillions,
   formatObjectiveAmount,

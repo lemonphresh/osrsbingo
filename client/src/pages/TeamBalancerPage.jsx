@@ -50,6 +50,7 @@ import {
   combineCompetitionPaces,
   getCompetitionScoreMultiplier,
 } from '../utils/womCompetitionBalance';
+import { downloadCsvFile, serializeCsvRows } from '../utils/csv';
 
 import { HUD, HUD_FONT_DISPLAY, HUD_FONT_MONO } from '../atoms/hudTheme';
 import HudChip from '../atoms/HudChip';
@@ -354,14 +355,8 @@ function exportToCsv(teams, preset, compData) {
       ]);
     });
   });
-  const csv = rows.map((r) => r.map((v) => `"${v}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `teams-${preset.toLowerCase().replace(/\s+/g, '-')}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  const csv = serializeCsvRows(rows, { quoteAll: true, lineEnding: '\n' });
+  downloadCsvFile(`teams-${preset.toLowerCase().replace(/\s+/g, '-')}.csv`, csv);
 }
 
 export default function TeamBalancerPage() {

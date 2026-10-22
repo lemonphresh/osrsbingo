@@ -105,8 +105,8 @@ These are guidelines, not automatic pass/fail rules.
 - [x] Use the canonical Battleship `coordLabel` implementation everywhere.
 - [x] Consolidate Discord ID validation across client team/member administration.
 - [ ] Consolidate date/time/duration formatting where semantics actually match.
-- [~] Consolidate GP and compact-number formatting where semantics actually match. The Gielinor Rush million-based displays now use shared helpers; threshold-based activity/history formats remain intentionally separate pending their own pass.
-- [ ] Consolidate CSV escaping and browser download behavior.
+- [~] Consolidate GP and compact-number formatting where semantics actually match. Gielinor Rush GP contracts and the two repeated Group Dashboard precision contracts now use shared helpers; remaining domains still need their own semantic audit.
+- [x] Consolidate CSV escaping and browser download behavior while retaining each export's quoting, line-ending, and BOM profile.
 - [ ] Consolidate repeated status labels and color maps by feature.
 - [ ] Consolidate repeated Battleship theme tokens.
 - [ ] Consolidate repeated rank-color constants in Group Dashboard.
@@ -361,6 +361,9 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | 2026-10-20 | Client barrel cleanup | Removed the zero-byte `atoms` and `organisms` barrel files after verifying there were no directory-level consumers | 2 unused files removed | Repository import search; production build | — |
 | 2026-10-20 | Battleship helper cleanup | Replaced the admin and referee pages' local coordinate-label functions with the tested client helper | 2 duplicate functions removed; all Battleship consumers now use one implementation | 63 helper tests; affected-file ESLint; production build; diff check | — |
 | 2026-10-20 | GR client cleanup 11 | Centralized the two million-based GP display contracts while preserving their distinct zero labels | 8 local formatters removed; 1 shared helper and 6 focused assertions added | 2 focused suites / 39 tests; affected-file ESLint; production build; diff check | — |
+| 2026-10-22 | GR client cleanup 12 | Centralized threshold-based GP formatting across activity, celebration, event-list, refund, and history displays while preserving wrapper-specific zero and suffix behavior | 3 duplicate formatters removed; 2 wrappers simplified; 7 shared-helper cases added | 5 focused suites / 74 tests; affected-file ESLint and Prettier; production build; diff check | — |
+| 2026-10-22 | Group Dashboard formatter cleanup | Centralized the two repeated compact-number precision contracts and removed the widget page's unused formatter/import | 3 duplicate formatters and 1 dead formatter removed; 7 helper cases added | Focused tests; affected-file ESLint; production build; diff check | — |
+| 2026-10-22 | Client CSV cleanup | Centralized CSV escaping, row serialization, and browser downloads for Team Balancer, Battleship shot logs, and Spoopy payouts | 3 local download paths and 2 local escapers removed; embedded-quote handling corrected; 8 utility cases added | Focused tests; affected-file ESLint; production build; diff check | — |
 
 ## Metrics history
 

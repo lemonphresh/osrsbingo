@@ -1,13 +1,8 @@
 import { useState } from 'react';
 import { Box, Text, HStack, VStack, Button, useClipboard } from '@chakra-ui/react';
+import { formatGoalValue } from '../../utils/groupDashboardFormatters';
 
 const RANK_COLORS = ['#f5c518', '#c0c0c0', '#cd7f32'];
-
-function fmt(v) {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
-  if (v >= 1_000) return `${(v / 1_000).toFixed(1)}K`;
-  return v.toLocaleString();
-}
 
 function fmtEta(days) {
   if (days < 1) return '< 1d';
@@ -80,7 +75,7 @@ function IndividualGoalCard({ goalConfig = {}, progress, accentColor, userRsn })
           ml={3}
         >
           <Text fontSize="sm" fontWeight="bold" color="gray.200">
-            Individual · {fmt(individualTarget)} each
+            Individual · {formatGoalValue(individualTarget)} each
           </Text>
         </Box>
       </HStack>
@@ -189,7 +184,7 @@ function IndividualGoalCard({ goalConfig = {}, progress, accentColor, userRsn })
                     color={c.completed ? 'green.300' : 'gray.400'}
                     whiteSpace="nowrap"
                   >
-                    {fmt(c.value)} / {fmt(individualTarget)}
+                    {formatGoalValue(c.value)} / {formatGoalValue(individualTarget)}
                   </Text>
                   <Box w="100%" bg="gray.700" borderRadius={3} h="4px" overflow="hidden">
                     <Box
@@ -333,10 +328,10 @@ export default function GroupGoalCard({
         </Box>
         <HStack justify="space-between">
           <Text fontSize="xs" color="gray.500">
-            {fmt(current)} gained
+            {formatGoalValue(current)} gained
           </Text>
           <Text fontSize="xs" color="gray.500">
-            target: {fmt(target)}
+            target: {formatGoalValue(target)}
           </Text>
         </HStack>
       </Box>
@@ -351,10 +346,10 @@ export default function GroupGoalCard({
         justify="space-between"
         align="center"
       >
-        <KPI label="Total Gained" value={fmt(current)} valueColor="white" />
+        <KPI label="Total Gained" value={formatGoalValue(current)} valueColor="white" />
         <KPI
           label={unitLabel}
-          value={ratePerDay > 0 ? fmt(Math.round(ratePerDay)) : '—'}
+          value={ratePerDay > 0 ? formatGoalValue(Math.round(ratePerDay)) : '—'}
           sub={daysElapsed ? `over ${Math.floor(daysElapsed)}d` : undefined}
           valueColor={barColor}
         />
@@ -389,11 +384,11 @@ export default function GroupGoalCard({
             {topGrinder.rsn}
           </Text>
           <Text fontSize="md" fontWeight="semibold" color="gray.200" flexShrink={0}>
-            {fmt(topGrinder.value)}
+            {formatGoalValue(topGrinder.value)}
           </Text>
           {topGrinderRate != null && (
             <Text fontSize="sm" color="gray.400" flexShrink={0}>
-              {fmt(Math.round(topGrinderRate))} {unitLabel}
+              {formatGoalValue(Math.round(topGrinderRate))} {unitLabel}
             </Text>
           )}
         </HStack>
@@ -452,7 +447,7 @@ export default function GroupGoalCard({
           {visibleContributors.map((c, i) => {
             const isTop3 = i < 3;
             const nameColor = i === 0 ? 'yellow.300' : i === 1 ? 'gray.100' : 'gray.300';
-            const rate = daysElapsed ? fmt(Math.round(c.value / daysElapsed)) : null;
+            const rate = daysElapsed ? formatGoalValue(Math.round(c.value / daysElapsed)) : null;
             const isMe = userRsn && c.rsn.toLowerCase() === userRsn.toLowerCase();
             return (
               <HStack
@@ -506,7 +501,7 @@ export default function GroupGoalCard({
                   )}
                 </HStack>
                 <Text w="72px" textAlign="right" fontSize="sm" color="gray.300">
-                  {fmt(c.value)}
+                  {formatGoalValue(c.value)}
                 </Text>
                 {daysElapsed && (
                   <Text w="72px" textAlign="right" fontSize="sm" color="gray.400">

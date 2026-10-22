@@ -57,6 +57,7 @@ import { formatCandy, formatGp, GP_PER_CANDY } from '../../organisms/spoopy/spoo
 import { isDevEnv } from '../../organisms/spoopy/spoopyDevUtils';
 import SpoopyUiIcon from '../../organisms/spoopy/SpoopyUiIcon';
 import SpoopyActivatePreflightModal from '../../organisms/spoopy/SpoopyActivatePreflightModal';
+import { downloadCsvFile, serializeCsvRows } from '../../utils/csv';
 
 // ── UI atoms — shared paper-on-night styling for form panels ────────────
 
@@ -1389,27 +1390,6 @@ function DropOverrideRow({ event, entry, refetch }) {
 // the game-over recap — the winner's per-member share includes the leftover
 // rolled in from unfinished / forfeited tiles.
 
-function csvEscape(value) {
-  const s = value == null ? '' : String(value);
-  if (/[",\n\r]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
-}
-
-function downloadCsv(filename, rows) {
-  const content = rows.map((r) => r.map(csvEscape).join(',')).join('\r\n');
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
 function buildPayoutRows(event, usersByDiscordId) {
   const teams = event?.teams ?? [];
   // Winner-sweep math mirrors the game-over recap: the leftover from the
@@ -1489,7 +1469,7 @@ function PayoutsPanel({ event }) {
         toast({ status: 'warning', title: 'no payouts to export (all teams at 0 gp)' });
         return;
       }
-      downloadCsv('Spoopy Payouts.csv', rows);
+      downloadCsvFile('Spoopy Payouts.csv', serializeCsvRows(rows));
       toast({ status: 'success', title: `exported ${rows.length - 1} payout rows` });
     } catch (err) {
       toast({ status: 'error', title: 'export failed', description: err.message });

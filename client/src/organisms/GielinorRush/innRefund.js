@@ -1,9 +1,7 @@
+import { formatCompactGP } from '../../utils/grHelpers';
+
 export function formatInnRefundGp(gp) {
-  const amount = Number(gp);
-  if (!amount) return '0 gp';
-  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(1)}M gp`;
-  if (amount >= 1_000) return `${Math.round(amount / 1_000)}K gp`;
-  return `${amount} gp`;
+  return `${formatCompactGP(gp)} gp`;
 }
 
 export function getInnRefundGroups(teams) {

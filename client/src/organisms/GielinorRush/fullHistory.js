@@ -1,3 +1,5 @@
+import { formatCompactGP } from '../../utils/grHelpers';
+
 export const activityConfig = {
   node_completed: { label: 'Completed', color: 'green.500', scheme: 'green' },
   node_uncompleted: { label: 'Uncompleted', color: 'red.400', scheme: 'red' },
@@ -20,9 +22,7 @@ const keyColorSchemes = {
 export function formatHistoryGp(gp) {
   const amount = Number(gp);
   if (!amount) return null;
-  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(1)}M gp`;
-  if (amount >= 1_000) return `${Math.round(amount / 1_000)}K gp`;
-  return `${amount} gp`;
+  return `${formatCompactGP(amount)} gp`;
 }
 
 export function getHistorySections(activities, teamFilter, useUtc) {

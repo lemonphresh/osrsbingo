@@ -1,12 +1,7 @@
 import { Box, Text, HStack } from '@chakra-ui/react';
+import { formatGoalValue } from '../../utils/groupDashboardFormatters';
 
 const RANK_COLORS = ['#f5c518', '#adb5bd', '#cd7f32'];
-
-function formatValue(v) {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
-  if (v >= 1_000) return `${(v / 1_000).toFixed(1)}K`;
-  return v.toLocaleString();
-}
 
 export default function GroupGoalLeaderboard({ contributors = [] }) {
   if (!contributors.length) {
@@ -66,7 +61,7 @@ export default function GroupGoalLeaderboard({ contributors = [] }) {
               textAlign="right"
               flexShrink={0}
             >
-              {formatValue(c.value)}
+              {formatGoalValue(c.value)}
             </Text>
 
             {/* Percent */}
