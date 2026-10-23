@@ -37,6 +37,7 @@ import {
 } from '../../assets/champion-forge/sprites/spriteRegistry';
 import { computeChampionStats, GEAR_SLOTS } from '../../organisms/ChampionForge/OutfittingScreen';
 import { BACK_SLOTS, LAYER_ORDER } from '../../organisms/ChampionForge/championLayers';
+import { CF_EVENT_STATUS_COLORS } from '../../utils/championForgeStatus';
 
 function getUnfinishedMatches(bracket) {
   if (!bracket) return { live: [], pending: [] };
@@ -57,14 +58,6 @@ function getUnfinishedMatches(bracket) {
   }
   return { live, pending };
 }
-
-const STATUS_COLOR = {
-  DRAFT: 'gray',
-  GATHERING: 'green',
-  OUTFITTING: 'blue',
-  BATTLE: 'red',
-  COMPLETED: 'purple',
-};
 
 const SLOT_EMOJI = {
   weapon: '⚔️',
@@ -290,7 +283,7 @@ export default function ChampionForgeRefsPage() {
             Back to event
           </Button>
           <Badge
-            colorScheme={STATUS_COLOR[event.status] ?? 'gray'}
+            colorScheme={CF_EVENT_STATUS_COLORS[event.status] ?? 'gray'}
             fontSize="xs"
             px={2}
             py={1}

@@ -3,12 +3,10 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Box, HStack, Text, SimpleGrid, Button, Icon } from '@chakra-ui/react';
 import { FaArrowLeft, FaExclamationTriangle, FaInfoCircle, FaLock } from 'react-icons/fa';
 import usePageTitle from '../../hooks/usePageTitle';
+import { BS_FOREST_THEME, BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
 
-const NAVY = '#071523';
-const BORDER = '#1e4976';
-const CYAN = '#38bdf8';
-const DIM = '#94a3b8';
-const GREEN = '#4ade80';
+const { background: NAVY, border: BORDER, accent: CYAN, mutedText: DIM } = BS_NAVY_THEME;
+const { accent: GREEN } = BS_FOREST_THEME;
 const AMBER = '#fbbf24';
 const PINK = '#f472b6';
 const RED = '#f87171';

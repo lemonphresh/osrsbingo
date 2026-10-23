@@ -107,9 +107,9 @@ These are guidelines, not automatic pass/fail rules.
 - [ ] Consolidate date/time/duration formatting where semantics actually match.
 - [~] Consolidate GP and compact-number formatting where semantics actually match. Gielinor Rush GP contracts and the two repeated Group Dashboard precision contracts now use shared helpers; remaining domains still need their own semantic audit.
 - [x] Consolidate CSV escaping and browser download behavior while retaining each export's quoting, line-ending, and BOM profile.
-- [ ] Consolidate repeated status labels and color maps by feature.
-- [ ] Consolidate repeated Battleship theme tokens.
-- [ ] Consolidate repeated rank-color constants in Group Dashboard.
+- [x] Consolidate repeated status labels and color maps by feature. Battleship and Champion Forge event statuses and shared submission statuses now have canonical maps.
+- [~] Consolidate repeated Battleship theme tokens. The shared forest admin/ref and navy participant/guide shells now have immutable theme maps; remaining inline shell literals should migrate as their components are touched.
+- [x] Consolidate repeated rank-color constants in Group Dashboard.
 
 ### Comment cleanup
 
@@ -307,10 +307,10 @@ Use this list during reviews; check items off when there is one intentional sour
 - [ ] GP/compact-number formatting
 - [ ] Date/time/duration formatting
 - [ ] CSV escaping and browser downloads
-- [ ] Event status labels/colors
-- [ ] Submission status labels/colors
+- [x] Event status labels/colors
+- [x] Submission status labels/colors
 - [ ] Rank colors
-- [ ] Battleship visual tokens
+- [~] Battleship visual tokens
 - [ ] Admin/ref roster management
 - [ ] Screenshot proof thumbnails
 - [ ] Submission review cards/actions
@@ -364,6 +364,10 @@ Add one row per merged cleanup slice. Link the PR or commit when available.
 | 2026-10-22 | GR client cleanup 12 | Centralized threshold-based GP formatting across activity, celebration, event-list, refund, and history displays while preserving wrapper-specific zero and suffix behavior | 3 duplicate formatters removed; 2 wrappers simplified; 7 shared-helper cases added | 5 focused suites / 74 tests; affected-file ESLint and Prettier; production build; diff check | — |
 | 2026-10-22 | Group Dashboard formatter cleanup | Centralized the two repeated compact-number precision contracts and removed the widget page's unused formatter/import | 3 duplicate formatters and 1 dead formatter removed; 7 helper cases added | Focused tests; affected-file ESLint; production build; diff check | — |
 | 2026-10-22 | Client CSV cleanup | Centralized CSV escaping, row serialization, and browser downloads for Team Balancer, Battleship shot logs, and Spoopy payouts | 3 local download paths and 2 local escapers removed; embedded-quote handling corrected; 8 utility cases added | Focused tests; affected-file ESLint; production build; diff check | — |
+| 2026-10-22 | Group Dashboard palette cleanup | Replaced three rank-color arrays with one immutable gold/silver/bronze palette and standardized the compact leaderboard's silver | 3 duplicate constants removed; 2 palette assertions added | Focused tests; affected-file ESLint; production build; diff check | — |
+| 2026-10-22 | Event-status map cleanup | Routed Battleship dashboard/event views and Champion Forge dashboard/ref views through their feature-level canonical status maps | 3 duplicate maps removed; 4 status-map assertions added | 2 focused suites / 67 tests; affected-file ESLint; production build; diff check | — |
+| 2026-10-22 | Submission-status map cleanup | Centralized pending/approved/denied badge colors and lowercase feed labels across the shared submission card and Champion Forge feed | 3 duplicate maps replaced by 2 immutable canonical maps; 2 assertions added | Focused tests; affected-file ESLint; production build; diff check | — |
+| 2026-10-23 | Battleship theme cleanup | Separated shared forest admin/ref shell tokens from the navy participant/guide shell and migrated the existing page-level constants | 16 local token declarations replaced by 2 immutable theme maps; 2 focused assertions added | Focused tests; affected-file ESLint; production build; diff check | — |
 
 ## Metrics history
 

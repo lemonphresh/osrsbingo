@@ -14,7 +14,31 @@ import {
   SHIP_SIZES,
   TOTAL_SHIP_TILES,
   getFleetHullIntegrity,
+  STATUS_COLOR,
+  STATUS_LABEL,
 } from './bsClientHelpers';
+
+describe('Battleship event status presentation', () => {
+  test('defines the display label for every event status', () => {
+    expect(STATUS_LABEL).toEqual({
+      DRAFT: 'Draft',
+      PLACEMENT: 'Placement',
+      ACTIVE: 'Active',
+      COMPLETED: 'Completed',
+      ARCHIVED: 'Archived',
+    });
+  });
+
+  test('defines the badge color for every event status', () => {
+    expect(STATUS_COLOR).toEqual({
+      DRAFT: 'gray',
+      PLACEMENT: 'yellow',
+      ACTIVE: 'teal',
+      COMPLETED: 'gray',
+      ARCHIVED: 'gray',
+    });
+  });
+});
 
 // ── coordLabel ────────────────────────────────────────────────────────────
 

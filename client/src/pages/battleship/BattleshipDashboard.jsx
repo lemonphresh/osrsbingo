@@ -22,24 +22,7 @@ import { isBattleshipEnabled } from '../../config/featureFlags';
 import { useToastContext } from '../../providers/ToastProvider';
 import useBSColorblindMode from '../../hooks/useBSColorblindMode';
 import { getBSColorPalette, getBSTeamColor } from '../../utils/battleship/bsColorPalette';
-
-// ── Constants ─────────────────────────────────────────────────────────────
-
-const STATUS_COLOR = {
-  DRAFT: 'gray',
-  PLACEMENT: 'yellow',
-  ACTIVE: 'teal',
-  COMPLETED: 'gray',
-  ARCHIVED: 'gray',
-};
-
-const STATUS_LABEL = {
-  DRAFT: 'Draft',
-  PLACEMENT: 'Placement',
-  ACTIVE: 'Active',
-  COMPLETED: 'Completed',
-  ARCHIVED: 'Archived',
-};
+import { STATUS_COLOR, STATUS_LABEL } from '../../utils/battleship/bsClientHelpers';
 
 // ── Sub-components ────────────────────────────────────────────────────────
 

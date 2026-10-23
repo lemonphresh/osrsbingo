@@ -25,11 +25,9 @@ import {
   FaUsers,
   FaBook,
 } from 'react-icons/fa';
+import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
 
-const NAVY = '#071523';
-const BORDER = '#1e4976';
-const CYAN = '#38bdf8';
-const DIM = '#94a3b8';
+const { background: NAVY, border: BORDER, accent: CYAN, mutedText: DIM } = BS_NAVY_THEME;
 
 const PHASES = [
   {

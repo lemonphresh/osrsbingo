@@ -72,6 +72,7 @@ import {
   CF_GATHERING_SEEN_KEY,
   CF_OUTFITTING_SEEN_KEY,
 } from '../../organisms/ChampionForge/PhaseIntroModals';
+import { SUBMISSION_STATUS_COLORS, SUBMISSION_STATUS_LABELS } from '../../utils/submissionStatus';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -1232,9 +1233,6 @@ function ResourcesSection() {
 
 // Submission feed — player-facing, read-only
 // ---------------------------------------------------------------------------
-const STATUS_COLOR = { PENDING: 'yellow', APPROVED: 'green', DENIED: 'red' };
-const STATUS_LABEL = { PENDING: 'pending', APPROVED: 'approved', DENIED: 'denied' };
-
 function SubmissionFeed({ eventId, teamId }) {
   const { utc } = useTimezone();
   const { data, refetch } = useQuery(GET_CLAN_WARS_SUBMISSIONS, {
@@ -1318,8 +1316,12 @@ function SubmissionFeed({ eventId, teamId }) {
           >
             <HStack justify="space-between" flexWrap="wrap" gap={1}>
               <HStack spacing={2} flex={1} minW={0}>
-                <Badge colorScheme={STATUS_COLOR[sub.status]} fontSize="xs" flexShrink={0}>
-                  {STATUS_LABEL[sub.status]}
+                <Badge
+                  colorScheme={SUBMISSION_STATUS_COLORS[sub.status]}
+                  fontSize="xs"
+                  flexShrink={0}
+                >
+                  {SUBMISSION_STATUS_LABELS[sub.status]}
                 </Badge>
                 <Text fontSize="xs" color="white" noOfLines={1}>
                   {sub.taskLabel ?? sub.taskId}

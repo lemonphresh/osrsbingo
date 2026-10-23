@@ -1,7 +1,6 @@
 import { Box, Text, HStack } from '@chakra-ui/react';
 import { formatGoalValue } from '../../utils/groupDashboardFormatters';
-
-const RANK_COLORS = ['#f5c518', '#adb5bd', '#cd7f32'];
+import { GROUP_RANK_COLORS } from '../../utils/groupDashboardTheme';
 
 export default function GroupGoalLeaderboard({ contributors = [] }) {
   if (!contributors.length) {
@@ -33,7 +32,7 @@ export default function GroupGoalLeaderboard({ contributors = [] }) {
               w="18px"
               fontSize="11px"
               fontWeight="bold"
-              color={isTop3 ? RANK_COLORS[i] : 'gray.600'}
+              color={isTop3 ? GROUP_RANK_COLORS[i] : 'gray.600'}
               textAlign="center"
               flexShrink={0}
             >

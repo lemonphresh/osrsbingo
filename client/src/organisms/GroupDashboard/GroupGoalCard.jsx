@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Box, Text, HStack, VStack, Button, useClipboard } from '@chakra-ui/react';
 import { formatGoalValue } from '../../utils/groupDashboardFormatters';
-
-const RANK_COLORS = ['#f5c518', '#c0c0c0', '#cd7f32'];
+import { GROUP_RANK_COLORS } from '../../utils/groupDashboardTheme';
 
 function fmtEta(days) {
   if (days < 1) return '< 1d';
@@ -145,7 +144,7 @@ function IndividualGoalCard({ goalConfig = {}, progress, accentColor, userRsn })
                   w="32px"
                   fontSize="xs"
                   fontWeight="bold"
-                  color={i < 3 ? RANK_COLORS[i] : 'gray.500'}
+                  color={i < 3 ? GROUP_RANK_COLORS[i] : 'gray.500'}
                   flexShrink={0}
                 >
                   #{i + 1}
@@ -466,7 +465,7 @@ export default function GroupGoalCard({
                   w="32px"
                   fontSize="xs"
                   fontWeight="bold"
-                  color={isTop3 ? RANK_COLORS[i] : 'gray.500'}
+                  color={isTop3 ? GROUP_RANK_COLORS[i] : 'gray.500'}
                   flexShrink={0}
                   whiteSpace="nowrap"
                 >

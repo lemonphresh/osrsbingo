@@ -52,6 +52,7 @@ import { fetchDiscordUsers } from '../../hooks/useDiscordUser';
 import useBSColorblindMode from '../../hooks/useBSColorblindMode';
 import { getBSColorPalette, getBSTeamColor } from '../../utils/battleship/bsColorPalette';
 import { coordLabel } from '../../utils/battleship/bsClientHelpers';
+import { BS_FOREST_THEME } from '../../utils/battleship/bsTheme';
 import { downloadCsvFile, serializeCsvRows } from '../../utils/csv';
 import { BSPlacementMiniBoard } from '../../organisms/battleship/BSPlacementView';
 import {
@@ -81,11 +82,13 @@ import {
 import { SEARCH_USERS, SEARCH_USERS_BY_IDS } from '../../graphql/queries';
 import { isValidDiscordId } from '../../utils/discord';
 
-const GREEN = '#4ade80';
-const DIM = '#6b9e78';
-const BG = '#060f0a';
-const CARD_BG = '#091a10';
-const BORDER = '#1a4028';
+const {
+  accent: GREEN,
+  mutedText: DIM,
+  background: BG,
+  surface: CARD_BG,
+  border: BORDER,
+} = BS_FOREST_THEME;
 
 function fmtDateTime(iso) {
   if (!iso) return '?';

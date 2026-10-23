@@ -60,9 +60,9 @@ import {
 } from '../../utils/soundEngine';
 import { coordLabel } from '../../utils/battleship/bsClientHelpers';
 import { formatBSActiveTaskProgress } from '../../utils/battleship/bsRefActiveTasks';
+import { BS_FOREST_THEME } from '../../utils/battleship/bsTheme';
 
-const GREEN = '#4ade80';
-const DIM = '#6b9e78';
+const { accent: GREEN, mutedText: DIM } = BS_FOREST_THEME;
 
 function formatTime(iso) {
   if (!iso) return '—';

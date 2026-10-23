@@ -2,12 +2,7 @@ import { useState } from 'react';
 import { Box, Badge, Button, HStack, VStack, Text, Textarea, Collapse } from '@chakra-ui/react';
 import { useSubmissions } from '../../providers/SubmissionsProvider';
 import { useToastContext } from '../../providers/ToastProvider';
-
-const STATUS_COLORS = {
-  PENDING: 'yellow',
-  APPROVED: 'green',
-  DENIED: 'red',
-};
+import { SUBMISSION_STATUS_COLORS } from '../../utils/submissionStatus';
 
 export default function SubmissionCard({ submission }) {
   const {
@@ -119,7 +114,7 @@ export default function SubmissionCard({ submission }) {
           </Text>
         </VStack>
         <HStack spacing={2} flexShrink={0}>
-          <Badge colorScheme={STATUS_COLORS[submission.status]} fontSize="xs">
+          <Badge colorScheme={SUBMISSION_STATUS_COLORS[submission.status]} fontSize="xs">
             {submission.status}
           </Badge>
           {submission.screenshot && (

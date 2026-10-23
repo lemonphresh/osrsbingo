@@ -61,6 +61,7 @@ import {
   SET_EVENT_WOM_START_BUFFER,
 } from '../../graphql/groupDashboardOperations';
 import { formatDashboardValue } from '../../utils/groupDashboardFormatters';
+import { GROUP_RANK_COLORS } from '../../utils/groupDashboardTheme';
 import GroupGoalEventEditor from '../../organisms/GroupDashboard/GroupGoalEventEditor';
 import GroupDiscordSetup from '../../organisms/GroupDashboard/GroupDiscordSetup';
 import GroupThemeEditor from '../../organisms/GroupDashboard/GroupThemeEditor';
@@ -170,8 +171,6 @@ function RerunForm({ event, onSave, onCancel, loading }) {
 }
 
 // ── Archived leaderboard modal ───────────────────────────────────────────────
-
-const RANK_COLORS_MODAL = ['#f5c518', '#c0c0c0', '#cd7f32'];
 
 function ArchivedEventModal({ event, isOpen, onClose }) {
   const { data, loading } = useQuery(GET_GROUP_DASHBOARD_PROGRESS, {
@@ -349,7 +348,7 @@ function ArchivedEventModal({ event, isOpen, onClose }) {
                               w="28px"
                               fontSize="xs"
                               fontWeight="bold"
-                              color={i < 3 ? RANK_COLORS_MODAL[i] : 'gray.500'}
+                              color={i < 3 ? GROUP_RANK_COLORS[i] : 'gray.500'}
                               flexShrink={0}
                             >
                               #{i + 1}

@@ -35,22 +35,7 @@ import ConfirmModal from '../../organisms/ChampionForge/ConfirmModal';
 import { isChampionForgeEnabled } from '../../config/featureFlags';
 import theme from '../../theme';
 import GemTitle from '../../atoms/GemTitle';
-
-const STATUS_COLORS = {
-  DRAFT: 'gray',
-  GATHERING: 'green',
-  OUTFITTING: 'blue',
-  BATTLE: 'red',
-  COMPLETED: 'purple',
-};
-
-const STATUS_LABELS = {
-  DRAFT: 'Draft',
-  GATHERING: 'Gathering',
-  OUTFITTING: 'Outfitting',
-  BATTLE: 'Battle',
-  COMPLETED: 'Completed',
-};
+import { CF_EVENT_STATUS_COLORS, CF_EVENT_STATUS_LABELS } from '../../utils/championForgeStatus';
 
 function EventCard({ event, isAdmin }) {
   const navigate = useNavigate();
@@ -77,7 +62,7 @@ function EventCard({ event, isAdmin }) {
       border="1px solid"
       borderColor="gray.700"
       borderLeftWidth="3px"
-      borderLeftColor={`${STATUS_COLORS[event.status]}.500`}
+      borderLeftColor={`${CF_EVENT_STATUS_COLORS[event.status]}.500`}
       borderRadius="lg"
       p={5}
       cursor="pointer"
@@ -89,8 +74,8 @@ function EventCard({ event, isAdmin }) {
         <Text fontWeight="bold" fontSize="md" noOfLines={1} color="white" flex={1} mr={2}>
           {event.eventName}
         </Text>
-        <Badge colorScheme={STATUS_COLORS[event.status]} fontSize="xs" flexShrink={0}>
-          {STATUS_LABELS[event.status]}
+        <Badge colorScheme={CF_EVENT_STATUS_COLORS[event.status]} fontSize="xs" flexShrink={0}>
+          {CF_EVENT_STATUS_LABELS[event.status]}
         </Badge>
       </HStack>
 
