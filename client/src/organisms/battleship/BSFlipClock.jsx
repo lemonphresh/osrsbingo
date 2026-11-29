@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { HStack, Text, VStack } from '@chakra-ui/react';
+import { BS_FOREST_THEME } from '../../utils/battleship/bsTheme';
 
 const CARD_W = '46px';
 const CARD_H = '68px';
@@ -27,9 +28,7 @@ function ensureKeyframes() {
   keyframesInjected = true;
 }
 
-const BG = '#091a10';
-const BORDER_COLOR = '#1a4028';
-const TEXT = '#d4f0da';
+const { surface: BG, border: BORDER_COLOR, text: TEXT } = BS_FOREST_THEME;
 const DIVIDER = '#030d07';
 
 const upperBase = {

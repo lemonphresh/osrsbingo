@@ -3,6 +3,17 @@ import {
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton,
   ModalBody, ModalFooter, Box, VStack, HStack, Text, Button,
 } from '@chakra-ui/react';
+import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
+
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: CYAN,
+  grid: GRID,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
 
 const MULTIPLIERS = [
   { value: 0.5,  label: '0.5×', hint: '~1 week' },
@@ -46,11 +57,11 @@ export default function BSMultiplierModal({ isOpen, onClose, currentMultiplier, 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="lg" isCentered scrollBehavior="inside">
       <ModalOverlay backdropFilter="blur(4px)" />
-      <ModalContent bg="#0d2137" border="1px solid" borderColor="#1e4976" color="#e2e8f0" maxH="90vh">
+      <ModalContent bg={CARD} border="1px solid" borderColor={BORDER} color={TEXT} maxH="90vh">
         <ModalHeader fontFamily="mono" fontSize="sm" letterSpacing="widest" textTransform="uppercase">
           Task Difficulty / Event Length
         </ModalHeader>
-        <ModalCloseButton color="#64748b" _hover={{ color: '#e2e8f0' }} />
+        <ModalCloseButton color="#64748b" _hover={{ color: TEXT }} />
         <ModalBody>
           <VStack align="stretch" spacing={5}>
             {/* Multiplier picker */}
@@ -66,11 +77,11 @@ export default function BSMultiplierModal({ isOpen, onClose, currentMultiplier, 
                     fontSize="xs"
                     fontWeight="bold"
                     letterSpacing="wide"
-                    bg={active ? '#0ea5e9' : '#071523'}
-                    color={active ? '#071523' : '#94a3b8'}
+                    bg={active ? GRID : NAVY}
+                    color={active ? NAVY : DIM}
                     border="1px solid"
-                    borderColor={active ? '#0ea5e9' : '#1e4976'}
-                    _hover={{ borderColor: '#0ea5e9', color: active ? '#071523' : '#e2e8f0' }}
+                    borderColor={active ? GRID : BORDER}
+                    _hover={{ borderColor: GRID, color: active ? NAVY : TEXT }}
                   >
                     {label}{' '}
                     <Box as="span" fontWeight="normal" ml={1} opacity={0.7}>{hint}</Box>
@@ -80,15 +91,15 @@ export default function BSMultiplierModal({ isOpen, onClose, currentMultiplier, 
             </HStack>
 
             {/* Examples table */}
-            <Box bg="#071523" border="1px solid" borderColor="#1e4976" borderRadius="md" p={4}>
+            <Box bg={NAVY} border="1px solid" borderColor={BORDER} borderRadius="md" p={4}>
               <Text fontFamily="mono" fontSize="10px" color="#64748b" letterSpacing="widest" textTransform="uppercase" mb={3}>
                 Example target ranges at {selected}×
               </Text>
               <VStack align="stretch" spacing={1}>
                 {EXAMPLES.map(({ label, unit, range }) => (
                   <HStack key={label} justify="space-between">
-                    <Text fontFamily="mono" fontSize="xs" color="#94a3b8">{label}</Text>
-                    <Text fontFamily="mono" fontSize="xs" color="#0ea5e9" fontWeight="bold">
+                    <Text fontFamily="mono" fontSize="xs" color={DIM}>{label}</Text>
+                    <Text fontFamily="mono" fontSize="xs" color={GRID} fontWeight="bold">
                       {scaleRange(range, unit, selected)}
                     </Text>
                   </HStack>
@@ -97,7 +108,7 @@ export default function BSMultiplierModal({ isOpen, onClose, currentMultiplier, 
             </Box>
 
             {/* Baseline note */}
-            <Box bg="#071523" border="1px solid" borderColor="#1e4976" borderRadius="md" px={3} py={2}>
+            <Box bg={NAVY} border="1px solid" borderColor={BORDER} borderRadius="md" px={3} py={2}>
               <Text fontFamily="mono" fontSize="10px" color="#64748b" letterSpacing="wide">
                 Baseline (1×) is estimated for two teams of 10–12 players averaging 10 hours per
                 person. Adjust up or down based on your group size and commitment level.
@@ -115,15 +126,15 @@ export default function BSMultiplierModal({ isOpen, onClose, currentMultiplier, 
         <ModalFooter gap={2}>
           <Button
             size="xs" variant="ghost" color="#64748b" fontFamily="mono" fontSize="10px"
-            _hover={{ color: '#e2e8f0', bg: 'transparent' }}
+            _hover={{ color: TEXT, bg: 'transparent' }}
             onClick={onClose}
           >
             Cancel
           </Button>
           <Button
             size="xs"
-            bg="#0ea5e9"
-            color="#071523"
+            bg={GRID}
+            color={NAVY}
             fontFamily="mono"
             fontSize="10px"
             fontWeight="bold"
@@ -132,7 +143,7 @@ export default function BSMultiplierModal({ isOpen, onClose, currentMultiplier, 
             isLoading={isLoading}
             isDisabled={!changed}
             onClick={() => onSave(selected)}
-            _hover={{ bg: '#38bdf8' }}
+            _hover={{ bg: CYAN }}
             _disabled={{ opacity: 0.4, cursor: 'not-allowed' }}
           >
             Regenerate Tasks

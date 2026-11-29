@@ -25,9 +25,18 @@ import {
   FaUsers,
   FaBook,
 } from 'react-icons/fa';
-import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
+import { BS_FOREST_THEME, BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
 
-const { background: NAVY, border: BORDER, accent: CYAN, mutedText: DIM } = BS_NAVY_THEME;
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: CYAN,
+  grid: GRID,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
+const { accent: GREEN } = BS_FOREST_THEME;
 
 const PHASES = [
   {
@@ -42,7 +51,7 @@ const PHASES = [
     num: '02',
     icon: FaShip,
     label: 'Placement',
-    color: '#38bdf8',
+    color: CYAN,
     border: '#0369a1',
     desc: "Each team member workshops a ship layout privately, then submits it as a suggestion for the team to vote on. Whichever suggestion has the most votes when placement ends becomes the team's fleet. Unshared workshops do not count. A team with no shared suggestion receives a complete random fleet. Neither team can see the other's board.",
   },
@@ -50,7 +59,7 @@ const PHASES = [
     num: '03',
     icon: FaCrosshairs,
     label: 'Battle',
-    color: '#4ade80',
+    color: GREEN,
     border: '#15803d',
     desc: 'Any teammate can propose a shot coordinate, and the team votes on live proposals. When a proposal reaches the vote threshold it fires. A hit means the team must complete an OSRS task assigned to that ship cell before they can fire again. Refs verify proof screenshots.',
   },
@@ -79,7 +88,7 @@ const ROLES = [
   {
     icon: FaGavel,
     label: 'Refs',
-    color: '#38bdf8',
+    color: CYAN,
     points: [
       'Review pre-screenshot baselines submitted by players',
       'Approve or deny completion screenshots',
@@ -90,7 +99,7 @@ const ROLES = [
   {
     icon: FaUsers,
     label: 'Participants',
-    color: '#4ade80',
+    color: GREEN,
     points: [
       'Placed on a team by the event creator',
       'Workshop ship layouts and vote on which one the team plays',
@@ -124,7 +133,7 @@ function Section({ title, children }) {
 
 function BSInfoContent({ embedded = false }) {
   return (
-    <Box bg={NAVY} color="#e2e8f0" fontFamily="mono" p={embedded ? 0 : [5, 8]}>
+    <Box bg={NAVY} color={TEXT} fontFamily="mono" p={embedded ? 0 : [5, 8]}>
       {!embedded && (
         <Box position="relative" mx={-8} mt={-8} mb={8} px={8} pt={8} pb={6} overflow="hidden">
           <Box
@@ -132,7 +141,7 @@ function BSInfoContent({ embedded = false }) {
             inset={0}
             opacity={0.04}
             pointerEvents="none"
-            backgroundImage="repeating-linear-gradient(0deg, #0ea5e9 0px, #0ea5e9 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, #0ea5e9 0px, #0ea5e9 1px, transparent 1px, transparent 40px)"
+            backgroundImage={`repeating-linear-gradient(0deg, ${GRID} 0px, ${GRID} 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, ${GRID} 0px, ${GRID} 1px, transparent 1px, transparent 40px)`}
           />
           <VStack align="flex-start" spacing={2} position="relative" zIndex={1}>
             <Text
@@ -161,7 +170,7 @@ function BSInfoContent({ embedded = false }) {
           {PHASES.map((p) => (
             <Box
               key={p.num}
-              bg="#0d2137"
+              bg={CARD}
               border="1px solid"
               borderColor={p.border}
               borderRadius="md"
@@ -189,7 +198,7 @@ function BSInfoContent({ embedded = false }) {
           {ROLES.map((r) => (
             <Box
               key={r.label}
-              bg="#0d2137"
+              bg={CARD}
               border="1px solid"
               borderColor={BORDER}
               borderRadius="md"
@@ -244,7 +253,7 @@ function BSInfoContent({ embedded = false }) {
       </Section>
 
       <Box
-        bg="#0d2137"
+        bg={CARD}
         border="1px solid"
         borderColor={BORDER}
         borderRadius="md"
@@ -278,7 +287,7 @@ export function BSLanding() {
           inset={0}
           opacity={0.04}
           pointerEvents="none"
-          backgroundImage="repeating-linear-gradient(0deg, #0ea5e9 0px, #0ea5e9 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, #0ea5e9 0px, #0ea5e9 1px, transparent 1px, transparent 40px)"
+          backgroundImage={`repeating-linear-gradient(0deg, ${GRID} 0px, ${GRID} 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, ${GRID} 0px, ${GRID} 1px, transparent 1px, transparent 40px)`}
         />
         <Box
           maxW="1200px"
@@ -293,7 +302,7 @@ export function BSLanding() {
               fontFamily="mono"
               fontSize={['3xl', '5xl', '6xl']}
               fontWeight="bold"
-              color="#e2e8f0"
+              color={TEXT}
               letterSpacing="widest"
               textTransform="uppercase"
               lineHeight="1"
@@ -337,7 +346,7 @@ export function BSLanding() {
                   fontSize="xs"
                   letterSpacing="widest"
                   textTransform="uppercase"
-                  _hover={{ bg: '#0d2137', borderColor: CYAN }}
+                  _hover={{ bg: CARD, borderColor: CYAN }}
                 >
                   Full Guide
                 </Button>

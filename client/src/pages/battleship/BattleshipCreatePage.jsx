@@ -25,6 +25,17 @@ import { useAuth } from '../../providers/AuthProvider';
 import { isBattleshipEnabled } from '../../config/featureFlags';
 import BSDiscordSetupModal from '../../molecules/battleship/BSDiscordSetupModal';
 import BSContentSelectionModal from '../../organisms/battleship/BSContentSelectionModal';
+import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
+
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: CYAN,
+  grid: GRID,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
 
 // ── Styled label ──────────────────────────────────────────────────────────
 
@@ -35,7 +46,7 @@ function FieldLabel({ children, htmlFor }) {
       fontFamily="mono"
       fontSize="10px"
       fontWeight="bold"
-      color="#94a3b8"
+      color={DIM}
       letterSpacing="widest"
       textTransform="uppercase"
       mb={1}
@@ -103,31 +114,25 @@ export default function BattleshipCreatePage() {
   };
 
   return (
-    <Box flex="1" minH="100vh" bg="#071523">
+    <Box flex="1" minH="100vh" bg={NAVY}>
       {/* Top bar */}
-      <Box bg="#0d2137" borderBottom="1px solid" borderColor="#1e4976" px={[4, 6, 8]} py={3}>
+      <Box bg={CARD} borderBottom="1px solid" borderColor={BORDER} px={[4, 6, 8]} py={3}>
         <HStack spacing={3} align="center" maxW="1200px" mx="auto">
           <RouterLink to="/battleship">
             <Button
               size="xs"
               variant="ghost"
-              color="#94a3b8"
+              color={DIM}
               leftIcon={<ArrowBackIcon />}
               fontFamily="mono"
               fontSize="xs"
-              _hover={{ color: '#e2e8f0', bg: 'transparent' }}
+              _hover={{ color: TEXT, bg: 'transparent' }}
             >
               Campaigns
             </Button>
           </RouterLink>
-          <Box w="1px" h="16px" bg="#1e4976" />
-          <Text
-            fontFamily="mono"
-            fontSize="sm"
-            fontWeight="bold"
-            color="#e2e8f0"
-            letterSpacing="wide"
-          >
+          <Box w="1px" h="16px" bg={BORDER} />
+          <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={TEXT} letterSpacing="wide">
             New Campaign
           </Text>
         </HStack>
@@ -142,17 +147,17 @@ export default function BattleshipCreatePage() {
               fontFamily="mono"
               fontSize={['xl', '2xl']}
               fontWeight="bold"
-              color="#e2e8f0"
+              color={TEXT}
               letterSpacing="widest"
               textTransform="uppercase"
             >
               Launch Campaign
             </Text>
             <HStack spacing={2}>
-              <Box w="24px" h="1px" bg="#0ea5e9" />
-              <Box w="8px" h="1px" bg="#1e4976" />
+              <Box w="24px" h="1px" bg={GRID} />
+              <Box w="8px" h="1px" bg={BORDER} />
             </HStack>
-            <Text fontFamily="mono" fontSize="xs" color="#94a3b8" letterSpacing="wide">
+            <Text fontFamily="mono" fontSize="xs" color={DIM} letterSpacing="wide">
               Configure event parameters before launch.
             </Text>
           </VStack>
@@ -161,9 +166,9 @@ export default function BattleshipCreatePage() {
           <Box
             as="form"
             onSubmit={handleSubmit}
-            bg="#0d2137"
+            bg={CARD}
             border="1px solid"
-            borderColor="#1e4976"
+            borderColor={BORDER}
             borderRadius="md"
             p={[5, 6]}
           >
@@ -179,14 +184,14 @@ export default function BattleshipCreatePage() {
                     if (nameError) setNameError('');
                   }}
                   placeholder="i.e. Operation Lemon Juice"
-                  bg="#071523"
+                  bg={NAVY}
                   border="1px solid"
-                  borderColor="#1e4976"
-                  color="#e2e8f0"
+                  borderColor={BORDER}
+                  color={TEXT}
                   fontFamily="mono"
                   fontSize="sm"
                   _placeholder={{ color: '#475569' }}
-                  _focus={{ borderColor: '#0ea5e9', boxShadow: 'none' }}
+                  _focus={{ borderColor: GRID, boxShadow: 'none' }}
                   _hover={{ borderColor: '#2d5f9a' }}
                 />
                 <FormErrorMessage fontFamily="mono" fontSize="xs">
@@ -202,14 +207,14 @@ export default function BattleshipCreatePage() {
                   value={eventPassword}
                   onChange={(e) => setEventPassword(e.target.value)}
                   placeholder="i.e. lemonissocool"
-                  bg="#071523"
+                  bg={NAVY}
                   border="1px solid"
-                  borderColor="#1e4976"
-                  color="#e2e8f0"
+                  borderColor={BORDER}
+                  color={TEXT}
                   fontFamily="mono"
                   fontSize="sm"
                   _placeholder={{ color: '#475569' }}
-                  _focus={{ borderColor: '#0ea5e9', boxShadow: 'none' }}
+                  _focus={{ borderColor: GRID, boxShadow: 'none' }}
                   _hover={{ borderColor: '#2d5f9a' }}
                 />
                 <Text fontFamily="mono" fontSize="10px" color="#475569" mt={1} letterSpacing="wide">
@@ -230,25 +235,25 @@ export default function BattleshipCreatePage() {
                   clampValueOnBlur
                 >
                   <NumberInputField
-                    bg="#071523"
+                    bg={NAVY}
                     border="1px solid"
-                    borderColor="#1e4976"
-                    color="#e2e8f0"
+                    borderColor={BORDER}
+                    color={TEXT}
                     fontFamily="mono"
                     fontSize="sm"
-                    _focus={{ borderColor: '#0ea5e9', boxShadow: 'none' }}
+                    _focus={{ borderColor: GRID, boxShadow: 'none' }}
                     _hover={{ borderColor: '#2d5f9a' }}
                   />
-                  <NumberInputStepper borderColor="#1e4976">
+                  <NumberInputStepper borderColor={BORDER}>
                     <NumberIncrementStepper
-                      borderColor="#1e4976"
-                      color="#94a3b8"
-                      _hover={{ bg: '#0d2137' }}
+                      borderColor={BORDER}
+                      color={DIM}
+                      _hover={{ bg: CARD }}
                     />
                     <NumberDecrementStepper
-                      borderColor="#1e4976"
-                      color="#94a3b8"
-                      _hover={{ bg: '#0d2137' }}
+                      borderColor={BORDER}
+                      color={DIM}
+                      _hover={{ bg: CARD }}
                     />
                   </NumberInputStepper>
                 </NumberInput>
@@ -269,25 +274,25 @@ export default function BattleshipCreatePage() {
                   clampValueOnBlur
                 >
                   <NumberInputField
-                    bg="#071523"
+                    bg={NAVY}
                     border="1px solid"
-                    borderColor="#1e4976"
-                    color="#e2e8f0"
+                    borderColor={BORDER}
+                    color={TEXT}
                     fontFamily="mono"
                     fontSize="sm"
-                    _focus={{ borderColor: '#0ea5e9', boxShadow: 'none' }}
+                    _focus={{ borderColor: GRID, boxShadow: 'none' }}
                     _hover={{ borderColor: '#2d5f9a' }}
                   />
-                  <NumberInputStepper borderColor="#1e4976">
+                  <NumberInputStepper borderColor={BORDER}>
                     <NumberIncrementStepper
-                      borderColor="#1e4976"
-                      color="#94a3b8"
-                      _hover={{ bg: '#0d2137' }}
+                      borderColor={BORDER}
+                      color={DIM}
+                      _hover={{ bg: CARD }}
                     />
                     <NumberDecrementStepper
-                      borderColor="#1e4976"
-                      color="#94a3b8"
-                      _hover={{ bg: '#0d2137' }}
+                      borderColor={BORDER}
+                      color={DIM}
+                      _hover={{ bg: CARD }}
                     />
                   </NumberInputStepper>
                 </NumberInput>
@@ -308,25 +313,25 @@ export default function BattleshipCreatePage() {
                   clampValueOnBlur
                 >
                   <NumberInputField
-                    bg="#071523"
+                    bg={NAVY}
                     border="1px solid"
-                    borderColor="#1e4976"
-                    color="#e2e8f0"
+                    borderColor={BORDER}
+                    color={TEXT}
                     fontFamily="mono"
                     fontSize="sm"
-                    _focus={{ borderColor: '#0ea5e9', boxShadow: 'none' }}
+                    _focus={{ borderColor: GRID, boxShadow: 'none' }}
                     _hover={{ borderColor: '#2d5f9a' }}
                   />
-                  <NumberInputStepper borderColor="#1e4976">
+                  <NumberInputStepper borderColor={BORDER}>
                     <NumberIncrementStepper
-                      borderColor="#1e4976"
-                      color="#94a3b8"
-                      _hover={{ bg: '#0d2137' }}
+                      borderColor={BORDER}
+                      color={DIM}
+                      _hover={{ bg: CARD }}
                     />
                     <NumberDecrementStepper
-                      borderColor="#1e4976"
-                      color="#94a3b8"
-                      _hover={{ bg: '#0d2137' }}
+                      borderColor={BORDER}
+                      color={DIM}
+                      _hover={{ bg: CARD }}
                     />
                   </NumberInputStepper>
                 </NumberInput>
@@ -356,11 +361,11 @@ export default function BattleshipCreatePage() {
                       fontSize="xs"
                       fontWeight="bold"
                       letterSpacing="wide"
-                      bg={active ? '#0ea5e9' : '#071523'}
-                      color={active ? '#071523' : '#94a3b8'}
+                      bg={active ? GRID : NAVY}
+                      color={active ? NAVY : DIM}
                       border="1px solid"
-                      borderColor={active ? '#0ea5e9' : '#1e4976'}
-                      _hover={{ borderColor: '#0ea5e9', color: active ? '#071523' : '#e2e8f0' }}
+                      borderColor={active ? GRID : BORDER}
+                      _hover={{ borderColor: GRID, color: active ? NAVY : TEXT }}
                     >
                       {label}{' '}
                       <Box as="span" fontWeight="normal" ml={1} opacity={0.75}>
@@ -382,20 +387,23 @@ export default function BattleshipCreatePage() {
                 <Button
                   w="full"
                   onClick={() => setContentModalOpen(true)}
-                  bg="#071523"
+                  bg={NAVY}
                   border="1px solid"
-                  borderColor={contentSelections ? '#0ea5e9' : '#1e4976'}
-                  color={contentSelections ? '#0ea5e9' : '#64748b'}
+                  borderColor={contentSelections ? GRID : BORDER}
+                  color={contentSelections ? GRID : '#64748b'}
                   fontFamily="mono"
                   fontSize="xs"
                   fontWeight="bold"
                   letterSpacing="wide"
-                  _hover={{ borderColor: '#0ea5e9', color: '#0ea5e9' }}
+                  _hover={{ borderColor: GRID, color: GRID }}
                 >
-                  {contentSelections ? '✓ Content customized' : 'Customize Ocean Content (optional)'}
+                  {contentSelections
+                    ? '✓ Content customized'
+                    : 'Customize Ocean Content (optional)'}
                 </Button>
                 <Text fontFamily="mono" fontSize="10px" color="#475569" mt={1} letterSpacing="wide">
-                  Choose which bosses, skills, and activities appear on ocean tiles. Defaults to all content.
+                  Choose which bosses, skills, and activities appear on ocean tiles. Defaults to all
+                  content.
                 </Text>
               </Box>
 
@@ -412,9 +420,9 @@ export default function BattleshipCreatePage() {
                   fontWeight="bold"
                   letterSpacing="widest"
                   textTransform="uppercase"
-                  bg="#0ea5e9"
-                  color="#071523"
-                  _hover={{ bg: '#38bdf8' }}
+                  bg={GRID}
+                  color={NAVY}
+                  _hover={{ bg: CYAN }}
                   _active={{ bg: '#0284c7' }}
                 >
                   Launch Campaign
@@ -438,7 +446,10 @@ export default function BattleshipCreatePage() {
         isOpen={contentModalOpen}
         onClose={() => setContentModalOpen(false)}
         currentSelections={contentSelections}
-        onSave={(sel) => { setContentSelections(sel); setContentModalOpen(false); }}
+        onSave={(sel) => {
+          setContentSelections(sel);
+          setContentModalOpen(false);
+        }}
       />
     </Box>
   );

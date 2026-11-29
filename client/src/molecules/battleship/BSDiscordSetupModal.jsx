@@ -26,12 +26,17 @@ import { CheckCircleIcon, ExternalLinkIcon } from '@chakra-ui/icons';
 import { useLazyQuery, useMutation } from '@apollo/client';
 import { VERIFY_DISCORD_GUILD, UPDATE_BS_EVENT } from '../../graphql/bsOperations';
 import { useToastContext } from '../../providers/ToastProvider';
+import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
 
-const NAVY = '#071523';
-const CARD = '#0d2137';
-const BORDER = '#1e4976';
-const CYAN = '#0ea5e9';
-const DIM = '#94a3b8';
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: HOVER_CYAN,
+  grid: CYAN,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
 const BODY = '#cbd5e1';
 
 function StepBadge({ n }) {
@@ -147,7 +152,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
               fontFamily="mono"
               fontSize={['md', 'lg']}
               fontWeight="bold"
-              color="#e2e8f0"
+              color={TEXT}
               letterSpacing="widest"
               textTransform="uppercase"
             >
@@ -162,7 +167,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
             </HStack>
           </VStack>
         </Box>
-        <ModalCloseButton color={DIM} _hover={{ color: '#e2e8f0' }} onClick={handleSkip} />
+        <ModalCloseButton color={DIM} _hover={{ color: TEXT }} onClick={handleSkip} />
 
         <ModalBody
           overflowY="auto"
@@ -181,7 +186,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
             <Box>
               <HStack mb={3} spacing={2}>
                 <StepBadge n={0} />
-                <Text fontWeight="semibold" color="#e2e8f0" fontSize="sm">
+                <Text fontWeight="semibold" color={TEXT} fontSize="sm">
                   Install the Bot
                 </Text>
               </HStack>
@@ -204,7 +209,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
                 letterSpacing="widest"
                 textTransform="uppercase"
                 rightIcon={<ExternalLinkIcon />}
-                _hover={{ bg: '#38bdf8', textDecoration: 'none' }}
+                _hover={{ bg: HOVER_CYAN, textDecoration: 'none' }}
               >
                 Add Bot to Discord
               </Button>
@@ -216,7 +221,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
             <Box>
               <HStack mb={3} spacing={2}>
                 <StepBadge n={1} />
-                <Text fontWeight="semibold" color="#e2e8f0" fontSize="sm">
+                <Text fontWeight="semibold" color={TEXT} fontSize="sm">
                   Verify Bot Connection
                 </Text>
               </HStack>
@@ -253,7 +258,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
                       ? '#ef4444'
                       : BORDER
                   }
-                  color="#e2e8f0"
+                  color={TEXT}
                   fontFamily="mono"
                   fontSize="sm"
                   _placeholder={{ color: '#475569' }}
@@ -273,7 +278,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
                       fontFamily="mono"
                       fontSize="xs"
                       fontWeight="bold"
-                      _hover={{ bg: '#38bdf8' }}
+                      _hover={{ bg: HOVER_CYAN }}
                       isDisabled={!guildId.trim() || verifyState === 'loading'}
                       onClick={handleVerify}
                     >
@@ -323,14 +328,14 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
             <Box id="bs-channel-setup">
               <HStack mb={3} spacing={2}>
                 <StepBadge n={2} />
-                <Text fontWeight="semibold" color="#e2e8f0" fontSize="sm">
+                <Text fontWeight="semibold" color={TEXT} fontSize="sm">
                   Set Up Team Channels
                 </Text>
               </HStack>
               <VStack align="stretch" spacing={2} fontSize="sm" color={BODY} mb={3}>
                 <Text lineHeight="1.7">
                   1. Create a text channel for each team (i.e.{' '}
-                  <Code bg={NAVY} color="#94a3b8">
+                  <Code bg={NAVY} color={DIM}>
                     #team-kraken
                   </Code>
                   )
@@ -410,7 +415,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
             letterSpacing="widest"
             textTransform="uppercase"
             leftIcon={<CheckCircleIcon />}
-            _hover={{ bg: '#38bdf8' }}
+            _hover={{ bg: HOVER_CYAN }}
             _disabled={{ opacity: 0.4, cursor: 'not-allowed' }}
           >
             {verifyState === 'success' ? 'Save & Continue' : 'Verify connection to continue'}
@@ -422,7 +427,7 @@ export default function BSDiscordSetupModal({ isOpen, onClose, eventId, onConfir
             fontFamily="mono"
             fontSize="xs"
             letterSpacing="widest"
-            _hover={{ color: '#e2e8f0', bg: 'transparent' }}
+            _hover={{ color: TEXT, bg: 'transparent' }}
             onClick={handleSkip}
           >
             Skip for now

@@ -26,6 +26,20 @@ import DiscordMemberInput from '../../../molecules/DiscordMemberInput';
 import useDiscordUsernames from '../../../hooks/useBSDiscordUsernames';
 import { FieldLabel } from '../BSSharedComponents';
 import { getBSTeamColor } from '../../../utils/battleship/bsColorPalette';
+import { BS_FOREST_THEME, BS_NAVY_THEME } from '../../../utils/battleship/bsTheme';
+
+const {
+  background: BG,
+  surface: CARD,
+  border: BORDER,
+  hoverBorder: HOVER_BORDER,
+  accent: GREEN,
+  action: ACTION,
+  mutedText: DIM,
+  subduedText: SUBDUED,
+  text: TEXT,
+} = BS_FOREST_THEME;
+const { grid: CYAN, mutedText: NAVY_DIM } = BS_NAVY_THEME;
 
 export function MemberTag({ discordId, resolvedName, onRemove, isUpdating }) {
   const label = resolvedName ?? `${discordId.slice(0, 8)}…`;
@@ -37,7 +51,7 @@ export function MemberTag({ discordId, resolvedName, onRemove, isUpdating }) {
       align="center"
       px={2}
       py={1}
-      bg="#091a10"
+      bg={CARD}
       borderRadius="sm"
     >
       <Text fontFamily="mono" fontSize="xs" color="#b8d4c0" noOfLines={1}>
@@ -46,7 +60,7 @@ export function MemberTag({ discordId, resolvedName, onRemove, isUpdating }) {
       <Button
         size="xs"
         variant="ghost"
-        color="#3d6b4a"
+        color={SUBDUED}
         fontFamily="mono"
         fontSize="10px"
         px={1}
@@ -115,16 +129,10 @@ export function TeamCard({ team, allTeams, memberNames, refetch, colorblindMode 
   const dotColor = getBSTeamColor(team.color, colorblindMode);
 
   return (
-    <Box bg="#060f0a" border="1px solid" borderColor="#1a4028" borderRadius="md" p={4}>
+    <Box bg={BG} border="1px solid" borderColor={BORDER} borderRadius="md" p={4}>
       <HStack spacing={2} mb={3} align="center">
         <Box w="8px" h="8px" borderRadius="full" bg={dotColor} flexShrink={0} />
-        <Text
-          fontFamily="mono"
-          fontSize="sm"
-          fontWeight="bold"
-          color="#d4f0da"
-          letterSpacing="wide"
-        >
+        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={TEXT} letterSpacing="wide">
           {team.teamName}
         </Text>
         <Badge
@@ -141,7 +149,7 @@ export function TeamCard({ team, allTeams, memberNames, refetch, colorblindMode 
         <Text
           fontFamily="mono"
           fontSize="10px"
-          color="#6b9e78"
+          color={DIM}
           letterSpacing="widest"
           textTransform="uppercase"
         >
@@ -163,7 +171,7 @@ export function TeamCard({ team, allTeams, memberNames, refetch, colorblindMode 
         )}
 
         <Box maxW="320px">
-          <Text fontFamily="mono" fontSize="10px" color="#3d6b4a" letterSpacing="wider" mb={1}>
+          <Text fontFamily="mono" fontSize="10px" color={SUBDUED} letterSpacing="wider" mb={1}>
             ADD MEMBER
           </Text>
           <DiscordMemberInput
@@ -180,13 +188,13 @@ export function TeamCard({ team, allTeams, memberNames, refetch, colorblindMode 
           />
         </Box>
 
-        <Divider borderColor="#1a4028" />
+        <Divider borderColor={BORDER} />
 
         <Box>
           <Text
             fontFamily="mono"
             fontSize="10px"
-            color="#6b9e78"
+            color={DIM}
             letterSpacing="widest"
             textTransform="uppercase"
             mb={2}
@@ -195,28 +203,28 @@ export function TeamCard({ team, allTeams, memberNames, refetch, colorblindMode 
           </Text>
           <VStack align="stretch" spacing={2}>
             <Box>
-              <Text fontFamily="mono" fontSize="10px" color="#3d6b4a" letterSpacing="wider" mb={1}>
+              <Text fontFamily="mono" fontSize="10px" color={SUBDUED} letterSpacing="wider" mb={1}>
                 CHANNEL ID
               </Text>
               <Input
                 value={channelId}
                 onChange={(e) => setChannelId(e.target.value)}
                 placeholder="i.e. 123456789012345678"
-                bg="#091a10"
+                bg={CARD}
                 border="1px solid"
-                borderColor={channelId ? '#22c55e' : '#1a4028'}
-                color="#d4f0da"
+                borderColor={channelId ? ACTION : BORDER}
+                color={TEXT}
                 fontFamily="mono"
                 fontSize="sm"
                 size="sm"
                 maxW="320px"
-                _placeholder={{ color: '#3d6b4a' }}
-                _focus={{ borderColor: '#22c55e', boxShadow: 'none' }}
-                _hover={{ borderColor: '#1a5c2e' }}
+                _placeholder={{ color: SUBDUED }}
+                _focus={{ borderColor: ACTION, boxShadow: 'none' }}
+                _hover={{ borderColor: HOVER_BORDER }}
               />
             </Box>
             <Box>
-              <Text fontFamily="mono" fontSize="10px" color="#3d6b4a" letterSpacing="wider" mb={1}>
+              <Text fontFamily="mono" fontSize="10px" color={SUBDUED} letterSpacing="wider" mb={1}>
                 ROLE ID{' '}
                 <Text as="span" color="#2d4a35">
                   (optional — bot will ping this role)
@@ -226,25 +234,25 @@ export function TeamCard({ team, allTeams, memberNames, refetch, colorblindMode 
                 value={roleId}
                 onChange={(e) => setRoleId(e.target.value)}
                 placeholder="i.e. 123456789012345678"
-                bg="#091a10"
+                bg={CARD}
                 border="1px solid"
-                borderColor="#1a4028"
-                color="#d4f0da"
+                borderColor={BORDER}
+                color={TEXT}
                 fontFamily="mono"
                 fontSize="sm"
                 size="sm"
                 maxW="320px"
-                _placeholder={{ color: '#3d6b4a' }}
-                _focus={{ borderColor: '#22c55e', boxShadow: 'none' }}
-                _hover={{ borderColor: '#1a5c2e' }}
+                _placeholder={{ color: SUBDUED }}
+                _focus={{ borderColor: ACTION, boxShadow: 'none' }}
+                _hover={{ borderColor: HOVER_BORDER }}
               />
             </Box>
             <Button
               size="xs"
               colorScheme="green"
               variant="outline"
-              borderColor="#1a4028"
-              color="#4ade80"
+              borderColor={BORDER}
+              color={GREEN}
               fontFamily="mono"
               fontSize="10px"
               letterSpacing="wider"
@@ -252,7 +260,7 @@ export function TeamCard({ team, allTeams, memberNames, refetch, colorblindMode 
               isLoading={updatingDiscord}
               onClick={handleSaveDiscord}
               alignSelf="flex-start"
-              _hover={{ bg: '#091a10', borderColor: '#4ade80' }}
+              _hover={{ bg: CARD, borderColor: GREEN }}
             >
               Save Channel
             </Button>
@@ -311,14 +319,14 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
   return (
     <VStack align="stretch" spacing={5}>
       {/* Explainer */}
-      <Box bg="#060f0a" border="1px solid" borderColor="#1a4028" borderRadius="md" p={3}>
+      <Box bg={BG} border="1px solid" borderColor={BORDER} borderRadius="md" p={3}>
         <VStack align="stretch" spacing={2}>
-          <Text fontFamily="mono" fontSize="xs" color="#d4f0da" letterSpacing="wide">
+          <Text fontFamily="mono" fontSize="xs" color={TEXT} letterSpacing="wide">
             Team members are identified by their Discord user ID. Each member must have an OSRS
             Bingo Hub account with their Discord linked in order to view their own team's board and
             participate.
           </Text>
-          <Text fontFamily="mono" fontSize="10px" color="#6b9e78" letterSpacing="wide">
+          <Text fontFamily="mono" fontSize="10px" color={DIM} letterSpacing="wide">
             Admins can always view all boards regardless of team membership.
           </Text>
           <Accordion allowToggle allowMultiple width="fit-content">
@@ -327,32 +335,32 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
                 <Text
                   fontFamily="mono"
                   fontSize="10px"
-                  color="#0ea5e9"
+                  color={CYAN}
                   letterSpacing="wide"
                   flex="1"
                   textAlign="left"
                 >
                   How do I find a Discord user ID?
                 </Text>
-                <AccordionIcon color="#0ea5e9" boxSize={3} />
+                <AccordionIcon color={CYAN} boxSize={3} />
               </AccordionButton>
               <AccordionPanel px={0} pb={1}>
                 <VStack align="stretch" spacing={1}>
-                  <Text fontFamily="mono" fontSize="10px" color="#94a3b8" letterSpacing="wide">
+                  <Text fontFamily="mono" fontSize="10px" color={NAVY_DIM} letterSpacing="wide">
                     1. Open Discord → User Settings → Advanced → enable{' '}
-                    <Text as="span" color="#d4f0da">
+                    <Text as="span" color={TEXT}>
                       Developer Mode
                     </Text>
                   </Text>
-                  <Text fontFamily="mono" fontSize="10px" color="#94a3b8" letterSpacing="wide">
+                  <Text fontFamily="mono" fontSize="10px" color={NAVY_DIM} letterSpacing="wide">
                     2. Right-click a user&apos;s name →{' '}
-                    <Text as="span" color="#d4f0da">
+                    <Text as="span" color={TEXT}>
                       Copy User ID
                     </Text>
                   </Text>
-                  <Text fontFamily="mono" fontSize="10px" color="#94a3b8" letterSpacing="wide">
+                  <Text fontFamily="mono" fontSize="10px" color={NAVY_DIM} letterSpacing="wide">
                     3. Paste the 17–19 digit number (i.e.{' '}
-                    <Text as="span" color="#d4f0da">
+                    <Text as="span" color={TEXT}>
                       123456789012345678
                     </Text>
                     )
@@ -365,41 +373,41 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
                 <Text
                   fontFamily="mono"
                   fontSize="10px"
-                  color="#0ea5e9"
+                  color={CYAN}
                   letterSpacing="wide"
                   flex="1"
                   textAlign="left"
                 >
                   How do I find a Discord channel ID?
                 </Text>
-                <AccordionIcon color="#0ea5e9" boxSize={3} />
+                <AccordionIcon color={CYAN} boxSize={3} />
               </AccordionButton>
               <AccordionPanel px={0} pb={1}>
                 <VStack align="stretch" spacing={1}>
-                  <Text fontFamily="mono" fontSize="10px" color="#94a3b8" letterSpacing="wide">
+                  <Text fontFamily="mono" fontSize="10px" color={NAVY_DIM} letterSpacing="wide">
                     1. Open Discord → User Settings → Advanced → enable{' '}
-                    <Text as="span" color="#d4f0da">
+                    <Text as="span" color={TEXT}>
                       Developer Mode
                     </Text>{' '}
                     (same one-time setup as above).
                   </Text>
-                  <Text fontFamily="mono" fontSize="10px" color="#94a3b8" letterSpacing="wide">
+                  <Text fontFamily="mono" fontSize="10px" color={NAVY_DIM} letterSpacing="wide">
                     2. In your server, right-click the channel name (in the sidebar) →{' '}
-                    <Text as="span" color="#d4f0da">
+                    <Text as="span" color={TEXT}>
                       Copy Channel ID
                     </Text>
                   </Text>
-                  <Text fontFamily="mono" fontSize="10px" color="#94a3b8" letterSpacing="wide">
+                  <Text fontFamily="mono" fontSize="10px" color={NAVY_DIM} letterSpacing="wide">
                     3. Paste the 17–19 digit number here — that&apos;s where the bot will post shot
                     results, prompts, and other team notifications.
                   </Text>
-                  <Text fontFamily="mono" fontSize="10px" color="#94a3b8" letterSpacing="wide">
+                  <Text fontFamily="mono" fontSize="10px" color={NAVY_DIM} letterSpacing="wide">
                     4. Make sure the bot has access to that channel (it needs{' '}
-                    <Text as="span" color="#d4f0da">
+                    <Text as="span" color={TEXT}>
                       View Channel
                     </Text>{' '}
                     and{' '}
-                    <Text as="span" color="#d4f0da">
+                    <Text as="span" color={TEXT}>
                       Send Messages
                     </Text>{' '}
                     permissions).
@@ -412,7 +420,7 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
       </Box>
 
       {teams.length === 0 ? (
-        <Text fontFamily="mono" fontSize="xs" color="#6b9e78" letterSpacing="wide">
+        <Text fontFamily="mono" fontSize="xs" color={DIM} letterSpacing="wide">
           No teams yet. Enlist two teams to begin.
         </Text>
       ) : (
@@ -432,13 +440,13 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
 
       {canAddTeam && (
         <>
-          <Divider borderColor="#1a4028" />
+          <Divider borderColor={BORDER} />
           <Box
             as="form"
             onSubmit={handleAddTeam}
-            bg="#060f0a"
+            bg={BG}
             border="1px solid"
-            borderColor="#1a4028"
+            borderColor={BORDER}
             borderRadius="md"
             p={4}
           >
@@ -451,16 +459,16 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
                     placeholder="i.e. Iron Armada"
-                    bg="#091a10"
+                    bg={CARD}
                     border="1px solid"
-                    borderColor="#1a4028"
-                    color="#d4f0da"
+                    borderColor={BORDER}
+                    color={TEXT}
                     fontFamily="mono"
                     fontSize="sm"
                     size="sm"
-                    _placeholder={{ color: '#3d6b4a' }}
-                    _focus={{ borderColor: '#22c55e', boxShadow: 'none' }}
-                    _hover={{ borderColor: '#1a5c2e' }}
+                    _placeholder={{ color: SUBDUED }}
+                    _focus={{ borderColor: ACTION, boxShadow: 'none' }}
+                    _hover={{ borderColor: HOVER_BORDER }}
                   />
                 </Box>
                 <Box w="120px">
@@ -468,18 +476,18 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
                   <Select
                     value={teamColor}
                     onChange={(e) => setTeamColor(e.target.value)}
-                    bg="#091a10"
+                    bg={CARD}
                     border="1px solid"
-                    borderColor="#1a4028"
-                    color="#d4f0da"
+                    borderColor={BORDER}
+                    color={TEXT}
                     fontFamily="mono"
                     fontSize="sm"
                     size="sm"
-                    _focus={{ borderColor: '#22c55e', boxShadow: 'none' }}
-                    _hover={{ borderColor: '#1a5c2e' }}
+                    _focus={{ borderColor: ACTION, boxShadow: 'none' }}
+                    _hover={{ borderColor: HOVER_BORDER }}
                   >
                     {availableColors.map((c) => (
-                      <option key={c} value={c} style={{ background: '#091a10' }}>
+                      <option key={c} value={c} style={{ background: CARD }}>
                         {c.charAt(0) + c.slice(1).toLowerCase()}
                       </option>
                     ))}
@@ -490,14 +498,14 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
                   isLoading={addingTeam}
                   colorScheme="green"
                   variant="outline"
-                  borderColor="#1a4028"
-                  color="#4ade80"
+                  borderColor={BORDER}
+                  color={GREEN}
                   fontFamily="mono"
                   fontSize="10px"
                   letterSpacing="wider"
                   textTransform="uppercase"
                   size="sm"
-                  _hover={{ bg: '#091a10', borderColor: '#4ade80' }}
+                  _hover={{ bg: CARD, borderColor: GREEN }}
                   flexShrink={0}
                 >
                   Enlist
@@ -509,7 +517,7 @@ export function TeamsTab({ event, refetch, colorblindMode = false }) {
       )}
 
       {!canAddTeam && (
-        <Text fontFamily="mono" fontSize="10px" color="#3d6b4a" letterSpacing="wide">
+        <Text fontFamily="mono" fontSize="10px" color={SUBDUED} letterSpacing="wide">
           Maximum teams reached (2/2).
         </Text>
       )}

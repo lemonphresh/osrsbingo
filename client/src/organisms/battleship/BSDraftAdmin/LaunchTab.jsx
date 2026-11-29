@@ -5,6 +5,16 @@ import { Box, VStack, HStack, Text, Button, Divider, Link } from '@chakra-ui/rea
 import { DELETE_BS_EVENT } from '../../../graphql/bsOperations';
 import { useToastContext } from '../../../providers/ToastProvider';
 import BSLaunchControl from '../BSLaunchControl';
+import { BS_FOREST_THEME, BS_NAVY_THEME } from '../../../utils/battleship/bsTheme';
+
+const {
+  background: BG,
+  border: BORDER,
+  mutedText: DIM,
+  subduedText: SUBDUED,
+  text: TEXT,
+} = BS_FOREST_THEME;
+const { accent: HOVER_CYAN, grid: CYAN } = BS_NAVY_THEME;
 
 export function LaunchTab({ event, refetch }) {
   const { showToast } = useToastContext();
@@ -40,16 +50,16 @@ export function LaunchTab({ event, refetch }) {
       <HStack
         py={2}
         px={3}
-        bg="#060f0a"
+        bg={BG}
         border="1px solid"
-        borderColor="#1a4028"
+        borderColor={BORDER}
         borderRadius="sm"
         spacing={3}
       >
         <Text fontFamily="mono" fontSize="xs" color={color} fontWeight="bold" flexShrink={0}>
           {indicator}
         </Text>
-        <Text fontFamily="mono" fontSize="xs" color="#d4f0da">
+        <Text fontFamily="mono" fontSize="xs" color={TEXT}>
           {label}
         </Text>
       </HStack>
@@ -61,7 +71,7 @@ export function LaunchTab({ event, refetch }) {
       <Text
         fontFamily="mono"
         fontSize="10px"
-        color="#6b9e78"
+        color={DIM}
         letterSpacing="widest"
         textTransform="uppercase"
       >
@@ -80,8 +90,8 @@ export function LaunchTab({ event, refetch }) {
                 <Link
                   as={RouterLink}
                   to={`/battleship/${event.eventId}/admin`}
-                  color="#0ea5e9"
-                  _hover={{ color: '#38bdf8' }}
+                  color={CYAN}
+                  _hover={{ color: HOVER_CYAN }}
                 >
                   set up in Admin page
                 </Link>
@@ -124,8 +134,8 @@ export function LaunchTab({ event, refetch }) {
                 <Link
                   as={RouterLink}
                   to={`/battleship/${event.eventId}/admin`}
-                  color="#0ea5e9"
-                  _hover={{ color: '#38bdf8' }}
+                  color={CYAN}
+                  _hover={{ color: HOVER_CYAN }}
                 >
                   Admin page
                 </Link>{' '}
@@ -138,18 +148,18 @@ export function LaunchTab({ event, refetch }) {
         />
       </VStack>
 
-      <Divider borderColor="#1a4028" />
+      <Divider borderColor={BORDER} />
 
       <BSLaunchControl event={event} refetch={refetch} />
 
-      <Divider borderColor="#1a4028" />
+      <Divider borderColor={BORDER} />
 
       {/* Danger zone */}
       <Box>
         <Text
           fontFamily="mono"
           fontSize="10px"
-          color="#3d6b4a"
+          color={SUBDUED}
           letterSpacing="widest"
           textTransform="uppercase"
           mb={3}
@@ -195,10 +205,10 @@ export function LaunchTab({ event, refetch }) {
               <Button
                 size="sm"
                 variant="ghost"
-                color="#3d6b4a"
+                color={SUBDUED}
                 fontFamily="mono"
                 fontSize="10px"
-                _hover={{ color: '#d4f0da', bg: 'transparent' }}
+                _hover={{ color: TEXT, bg: 'transparent' }}
                 onClick={() => setConfirmDelete(false)}
               >
                 Cancel

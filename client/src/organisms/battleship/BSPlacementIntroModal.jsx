@@ -15,12 +15,17 @@ import {
   Checkbox,
 } from '@chakra-ui/react';
 import placementExampleImg from '../../assets/bs/placementexample.png';
+import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
 
-const NAVY = '#071523';
-const CARD = '#0d2137';
-const BORDER = '#1e4976';
-const CYAN = '#0ea5e9';
-const DIM = '#94a3b8';
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: HOVER_CYAN,
+  grid: CYAN,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
 const BODY = '#cbd5e1';
 const AMBER = '#d97706';
 
@@ -120,7 +125,7 @@ export function BSPlacementIntroModal({ isOpen, onClose, eventId, placementPhase
               fontFamily="mono"
               fontSize={['lg', 'xl']}
               fontWeight="bold"
-              color="#e2e8f0"
+              color={TEXT}
               letterSpacing="widest"
               textTransform="uppercase"
             >
@@ -169,7 +174,7 @@ export function BSPlacementIntroModal({ isOpen, onClose, eventId, placementPhase
                 Your workshop is a private draft board only you can see. Place every ship there,
                 rotate them, and rearrange as much as you want. Nothing is shared with your team
                 until you click{' '}
-                <Text as="span" fontWeight="bold" color="#e2e8f0">
+                <Text as="span" fontWeight="bold" color={TEXT}>
                   Share as Suggestion
                 </Text>
                 .
@@ -208,7 +213,7 @@ export function BSPlacementIntroModal({ isOpen, onClose, eventId, placementPhase
               <SectionLabel>Voting</SectionLabel>
               <Text fontSize="sm" color={BODY} lineHeight="1.7" mb={3}>
                 Every teammate gets{' '}
-                <Text as="span" fontWeight="bold" color="#e2e8f0">
+                <Text as="span" fontWeight="bold" color={TEXT}>
                   one vote
                 </Text>
                 . You can vote for any shared suggestion, including your own. You can change your
@@ -245,7 +250,7 @@ export function BSPlacementIntroModal({ isOpen, onClose, eventId, placementPhase
               <SectionLabel>Placement Window</SectionLabel>
               <Text fontSize="sm" color={BODY} lineHeight="1.7" mb={3}>
                 Placement lasts{' '}
-                <Text as="span" fontWeight="bold" color="#e2e8f0">
+                <Text as="span" fontWeight="bold" color={TEXT}>
                   {placementPhaseHours ?? '?'} hour{placementPhaseHours !== 1 ? 's' : ''}
                 </Text>
                 . When the timer runs out, votes are locked in, the winning suggestion becomes your
@@ -306,7 +311,7 @@ export function BSPlacementIntroModal({ isOpen, onClose, eventId, placementPhase
             alignItems="flex-start"
             w="full"
           >
-            <Text fontSize="sm" color="#e2e8f0" fontFamily="mono">
+            <Text fontSize="sm" color={TEXT} fontFamily="mono">
               I understand how placement suggestions and voting work
             </Text>
           </Checkbox>
@@ -321,7 +326,7 @@ export function BSPlacementIntroModal({ isOpen, onClose, eventId, placementPhase
             textTransform="uppercase"
             bg={CYAN}
             color={NAVY}
-            _hover={{ bg: '#38bdf8' }}
+            _hover={{ bg: HOVER_CYAN }}
             _active={{ bg: '#0284c7' }}
             _disabled={{ opacity: 0.4, cursor: 'not-allowed' }}
           >

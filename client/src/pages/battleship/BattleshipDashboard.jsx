@@ -23,6 +23,17 @@ import { useToastContext } from '../../providers/ToastProvider';
 import useBSColorblindMode from '../../hooks/useBSColorblindMode';
 import { getBSColorPalette, getBSTeamColor } from '../../utils/battleship/bsColorPalette';
 import { STATUS_COLOR, STATUS_LABEL } from '../../utils/battleship/bsClientHelpers';
+import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
+
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: CYAN,
+  grid: GRID,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
 
 // ── Sub-components ────────────────────────────────────────────────────────
 
@@ -36,9 +47,9 @@ function EventCard({ event, selectMode, isSelected, onToggle, colorblindMode }) 
 
   return (
     <Box
-      bg="#0d2137"
+      bg={CARD}
       border="1px solid"
-      borderColor={isSelected ? '#0ea5e9' : '#1e4976'}
+      borderColor={isSelected ? GRID : BORDER}
       borderRadius="md"
       p={5}
       display="flex"
@@ -48,9 +59,7 @@ function EventCard({ event, selectMode, isSelected, onToggle, colorblindMode }) 
       cursor={selectMode ? 'pointer' : 'default'}
       onClick={selectMode ? onToggle : undefined}
       _hover={
-        selectMode
-          ? { borderColor: '#0ea5e9' }
-          : { borderColor: '#0ea5e9', transform: 'translateY(-2px)' }
+        selectMode ? { borderColor: GRID } : { borderColor: GRID, transform: 'translateY(-2px)' }
       }
       position="relative"
     >
@@ -69,7 +78,7 @@ function EventCard({ event, selectMode, isSelected, onToggle, colorblindMode }) 
         <Text
           fontWeight="bold"
           fontSize="md"
-          color="#e2e8f0"
+          color={TEXT}
           letterSpacing="wide"
           textTransform="uppercase"
           noOfLines={2}
@@ -95,7 +104,7 @@ function EventCard({ event, selectMode, isSelected, onToggle, colorblindMode }) 
           {teams.map((team) => (
             <HStack key={team.teamId} spacing={2} align="center">
               <TeamColorDot color={team.color} colorblindMode={colorblindMode} />
-              <Text fontFamily="mono" fontSize="xs" color="#94a3b8" noOfLines={1}>
+              <Text fontFamily="mono" fontSize="xs" color={DIM} noOfLines={1}>
                 {team.teamName}
               </Text>
             </HStack>
@@ -110,13 +119,13 @@ function EventCard({ event, selectMode, isSelected, onToggle, colorblindMode }) 
               size="sm"
               colorScheme="cyan"
               variant="outline"
-              borderColor="#1e4976"
-              color="#38bdf8"
+              borderColor={BORDER}
+              color={CYAN}
               fontFamily="mono"
               fontSize="xs"
               letterSpacing="wider"
               textTransform="uppercase"
-              _hover={{ bg: '#0d2137', borderColor: '#38bdf8' }}
+              _hover={{ bg: CARD, borderColor: CYAN }}
               w="full"
             >
               Enter
@@ -190,12 +199,12 @@ export default function BattleshipDashboard() {
   return (
     <>
       <BSInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
-      <Box flex="1" minH="100vh" bg="#071523">
+      <Box flex="1" minH="100vh" bg={NAVY}>
         {/* Hero Header */}
         <Box
-          bg="#071523"
+          bg={NAVY}
           borderBottom="1px solid"
-          borderColor="#1e4976"
+          borderColor={BORDER}
           position="relative"
           overflow="hidden"
         >
@@ -204,7 +213,7 @@ export default function BattleshipDashboard() {
             position="absolute"
             inset={0}
             opacity={0.04}
-            backgroundImage="repeating-linear-gradient(0deg, #0ea5e9 0px, #0ea5e9 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, #0ea5e9 0px, #0ea5e9 1px, transparent 1px, transparent 40px)"
+            backgroundImage={`repeating-linear-gradient(0deg, ${GRID} 0px, ${GRID} 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, ${GRID} 0px, ${GRID} 1px, transparent 1px, transparent 40px)`}
             pointerEvents="none"
           />
 
@@ -222,7 +231,7 @@ export default function BattleshipDashboard() {
                   fontFamily="mono"
                   fontSize={['3xl', '5xl', '6xl']}
                   fontWeight="bold"
-                  color="#e2e8f0"
+                  color={TEXT}
                   letterSpacing="widest"
                   textTransform="uppercase"
                   lineHeight="1"
@@ -232,16 +241,16 @@ export default function BattleshipDashboard() {
                 <Text
                   fontFamily="mono"
                   fontSize={['xs', 'sm']}
-                  color="#94a3b8"
+                  color={DIM}
                   letterSpacing="wider"
                   textTransform="uppercase"
                 >
                   A strategic OSRS naval warfare event
                 </Text>
                 <HStack spacing={2} mt={2}>
-                  <Box w="32px" h="1px" bg="#0ea5e9" />
-                  <Box w="8px" h="1px" bg="#1e4976" />
-                  <Box w="4px" h="1px" bg="#1e4976" />
+                  <Box w="32px" h="1px" bg={GRID} />
+                  <Box w="8px" h="1px" bg={BORDER} />
+                  <Box w="4px" h="1px" bg={BORDER} />
                 </HStack>
               </VStack>
               <HStack spacing={2} mt={[0, 2]}>
@@ -249,7 +258,7 @@ export default function BattleshipDashboard() {
                   size="sm"
                   variant={colorblindMode ? 'solid' : 'ghost'}
                   colorScheme={colorblindMode ? 'blue' : 'gray'}
-                  color={colorblindMode ? 'white' : '#94a3b8'}
+                  color={colorblindMode ? 'white' : DIM}
                   fontFamily="mono"
                   fontSize="10px"
                   letterSpacing="widest"
@@ -262,12 +271,12 @@ export default function BattleshipDashboard() {
                 <Button
                   size="sm"
                   variant="ghost"
-                  color="#94a3b8"
+                  color={DIM}
                   fontFamily="mono"
                   fontSize="10px"
                   letterSpacing="widest"
                   textTransform="uppercase"
-                  _hover={{ color: '#38bdf8', bg: 'transparent' }}
+                  _hover={{ color: CYAN, bg: 'transparent' }}
                   onClick={() => setInfoOpen(true)}
                 >
                   How It Works
@@ -276,10 +285,10 @@ export default function BattleshipDashboard() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    color={selectMode ? '#38bdf8' : '#94a3b8'}
+                    color={selectMode ? CYAN : DIM}
                     fontFamily="mono"
                     fontSize="10px"
-                    _hover={{ color: '#38bdf8', bg: 'transparent' }}
+                    _hover={{ color: CYAN, bg: 'transparent' }}
                     onClick={selectMode ? exitSelectMode : () => setSelectMode(true)}
                     title="Manage campaigns"
                   >
@@ -291,13 +300,13 @@ export default function BattleshipDashboard() {
                     size="sm"
                     variant="outline"
                     colorScheme="cyan"
-                    borderColor="#1e4976"
-                    color="#38bdf8"
+                    borderColor={BORDER}
+                    color={CYAN}
                     fontFamily="mono"
                     fontSize="10px"
                     letterSpacing="widest"
                     textTransform="uppercase"
-                    _hover={{ bg: '#0d2137', borderColor: '#38bdf8' }}
+                    _hover={{ bg: CARD, borderColor: CYAN }}
                   >
                     New Campaign
                   </Button>
@@ -316,7 +325,7 @@ export default function BattleshipDashboard() {
                 color="cyan.500"
                 thickness="3px"
                 speed="0.8s"
-                emptyColor="#1e4976"
+                emptyColor={BORDER}
               />
             </Center>
           )}
@@ -336,17 +345,17 @@ export default function BattleshipDashboard() {
                   w="60px"
                   h="60px"
                   border="1px solid"
-                  borderColor="#1e4976"
+                  borderColor={BORDER}
                   display="flex"
                   alignItems="center"
                   justifyContent="center"
                 >
-                  <Box w="24px" h="24px" border="2px solid" borderColor="#0ea5e9" opacity={0.4} />
+                  <Box w="24px" h="24px" border="2px solid" borderColor={GRID} opacity={0.4} />
                 </Box>
                 <Text
                   fontFamily="mono"
                   fontSize="sm"
-                  color="#94a3b8"
+                  color={DIM}
                   letterSpacing="wider"
                   textTransform="uppercase"
                   textAlign="center"
@@ -363,7 +372,7 @@ export default function BattleshipDashboard() {
                 <Text
                   fontFamily="mono"
                   fontSize="xs"
-                  color="#94a3b8"
+                  color={DIM}
                   letterSpacing="widest"
                   textTransform="uppercase"
                 >
@@ -376,12 +385,12 @@ export default function BattleshipDashboard() {
                     <Button
                       size="xs"
                       variant="ghost"
-                      color="#94a3b8"
+                      color={DIM}
                       fontFamily="mono"
                       fontSize="10px"
                       letterSpacing="widest"
                       textTransform="uppercase"
-                      _hover={{ color: '#e2e8f0', bg: 'transparent' }}
+                      _hover={{ color: TEXT, bg: 'transparent' }}
                       onClick={exitSelectMode}
                     >
                       Cancel

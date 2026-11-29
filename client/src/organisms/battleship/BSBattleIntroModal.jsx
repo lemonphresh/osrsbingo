@@ -16,12 +16,17 @@ import {
   Checkbox,
 } from '@chakra-ui/react';
 import voteExampleImg from '../../assets/bs/voteexample.png';
+import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
 
-const NAVY = '#071523';
-const CARD = '#0d2137';
-const BORDER = '#1e4976';
-const CYAN = '#0ea5e9';
-const DIM = '#94a3b8';
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: HOVER_CYAN,
+  grid: CYAN,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
 const BODY = '#cbd5e1';
 const AMBER = '#d97706';
 
@@ -122,7 +127,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
               fontFamily="mono"
               fontSize={['lg', 'xl']}
               fontWeight="bold"
-              color="#e2e8f0"
+              color={TEXT}
               letterSpacing="widest"
               textTransform="uppercase"
             >
@@ -167,7 +172,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
               <SectionLabel>Taking Shots</SectionLabel>
               <Text fontSize="sm" color={BODY} lineHeight="1.7" mb={3}>
                 Fire at any unrevealed cell on the enemy board. When the cell is revealed,{' '}
-                <Text as="span" fontWeight="bold" color="#e2e8f0">
+                <Text as="span" fontWeight="bold" color={TEXT}>
                   your team
                 </Text>{' '}
                 must complete the task shown. Every shot comes with a task.
@@ -187,7 +192,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
               <SectionLabel>Voting on Shots</SectionLabel>
               <Text fontSize="sm" color={BODY} lineHeight="1.7" mb={3}>
                 You don't fire alone. Selecting a cell creates a{' '}
-                <Text as="span" fontWeight="bold" color="#e2e8f0">
+                <Text as="span" fontWeight="bold" color={TEXT}>
                   proposal
                 </Text>
                 . A popup appears showing the target on a mini-board and asking your teammates to
@@ -218,7 +223,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
                 </RuleRow>
                 <RuleRow badge="Expire" scheme="yellow">
                   Proposals expire after{' '}
-                  <Text as="span" fontWeight="bold" color="#e2e8f0">
+                  <Text as="span" fontWeight="bold" color={TEXT}>
                     2 minutes
                   </Text>
                   . If nobody acts in time, the proposal cancels automatically so your team isn't
@@ -232,7 +237,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
               <SectionLabel>Skip Tokens</SectionLabel>
               <Text fontSize="sm" color={BODY} lineHeight="1.7" mb={3}>
                 Your team starts with a limited number of{' '}
-                <Text as="span" fontWeight="bold" color="#e2e8f0">
+                <Text as="span" fontWeight="bold" color={TEXT}>
                   skip tokens
                 </Text>
                 . When you land an ocean miss and don't want to complete that task, you can propose
@@ -255,7 +260,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
               <SectionLabel>Cooldown</SectionLabel>
               <Text fontSize="sm" color={BODY} lineHeight="1.7">
                 After each shot, your team must wait{' '}
-                <Text as="span" fontWeight="bold" color="#e2e8f0">
+                <Text as="span" fontWeight="bold" color={TEXT}>
                   {cooldownMinutes ?? '?'} minute{cooldownMinutes !== 1 ? 's' : ''}
                 </Text>{' '}
                 before firing again. Use this time to regroup and coordinate on your next target.
@@ -287,7 +292,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
               <SectionLabel>Sinking a Ship</SectionLabel>
               <Text fontSize="sm" color={BODY} lineHeight="1.7">
                 A ship is sunk once{' '}
-                <Text as="span" fontWeight="bold" color="#e2e8f0">
+                <Text as="span" fontWeight="bold" color={TEXT}>
                   every cell it consists of has been hit and the task for each hit has been
                   completed
                 </Text>
@@ -326,7 +331,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
             alignItems="flex-start"
             w="full"
           >
-            <Text fontSize="sm" color="#e2e8f0" fontFamily="mono">
+            <Text fontSize="sm" color={TEXT} fontFamily="mono">
               I understand how Battleship works and I'll be patient with the refs
             </Text>
           </Checkbox>
@@ -341,7 +346,7 @@ export function BSBattleIntroModal({ isOpen, onClose, eventId, cooldownMinutes }
             textTransform="uppercase"
             bg={CYAN}
             color={NAVY}
-            _hover={{ bg: '#38bdf8' }}
+            _hover={{ bg: HOVER_CYAN }}
             _active={{ bg: '#0284c7' }}
             _disabled={{ opacity: 0.4, cursor: 'not-allowed' }}
           >

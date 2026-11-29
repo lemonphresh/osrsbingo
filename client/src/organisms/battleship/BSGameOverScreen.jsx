@@ -21,13 +21,13 @@ import {
   subscribeBSSongState,
 } from '../../utils/battleship/bsAudio';
 import BSVolumeControl from '../../molecules/battleship/BSVolumeControl';
+import { BS_FOREST_THEME } from '../../utils/battleship/bsTheme';
 
-const G = '#4ade80';
+const { accent: G, background: BG } = BS_FOREST_THEME;
 const DIM = '#3d6b4a';
 const CYAN = '#22d3ee';
 const AMBER = '#f59e0b';
 const RED = '#f87171';
-const BG = '#060f0a';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 

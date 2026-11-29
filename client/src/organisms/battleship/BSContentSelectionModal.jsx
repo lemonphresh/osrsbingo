@@ -27,6 +27,17 @@ import {
 } from '@chakra-ui/react';
 import { InfoIcon } from '@chakra-ui/icons';
 import useContentRegistry from '../../hooks/useContentRegistry';
+import { BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
+
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: CYAN,
+  grid: GRID,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -102,7 +113,7 @@ function EntityRow({ id, name, isSelected, onChange, isShipContent }) {
         colorScheme="cyan"
         size="sm"
       />
-      <Text fontSize="sm" color={isSelected ? '#e2e8f0' : '#64748b'} flex="1">
+      <Text fontSize="sm" color={isSelected ? TEXT : '#64748b'} flex="1">
         {name}
       </Text>
       {isShipContent && (
@@ -121,7 +132,6 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
 
   const normalizeSelections = (s) => ({
     bosses: {}, raids: {}, skills: {}, minigames: {}, clues: {},
-    metricTypes: { kc: true, unique: true, xp: true },
     ...s,
     metricTypes: { kc: true, unique: true, xp: true, ...(s?.metricTypes ?? {}) },
   });
@@ -206,8 +216,8 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl" scrollBehavior="inside">
       <ModalOverlay backdropFilter="blur(4px)" />
-      <ModalContent bg="#0d2137" color="#e2e8f0" border="1px solid" borderColor="#1e4976" maxH="90vh">
-        <ModalHeader fontFamily="mono" fontSize="sm" letterSpacing="widest" textTransform="uppercase" color="#e2e8f0">
+      <ModalContent bg={CARD} color={TEXT} border="1px solid" borderColor={BORDER} maxH="90vh">
+        <ModalHeader fontFamily="mono" fontSize="sm" letterSpacing="widest" textTransform="uppercase" color={TEXT}>
           <HStack spacing={2}>
             <Text>Customize Ocean Content</Text>
             <Tooltip label="Controls which bosses, skills, and activities appear on ocean tiles. Ship tiles are assigned separately." placement="right">
@@ -215,7 +225,7 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
             </Tooltip>
           </HStack>
         </ModalHeader>
-        <ModalCloseButton color="#64748b" _hover={{ color: '#e2e8f0' }} />
+        <ModalCloseButton color="#64748b" _hover={{ color: TEXT }} />
 
         <ModalBody pb={6}>
           {registryLoading || !bossCategories ? (
@@ -224,10 +234,10 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
             <VStack spacing={4} align="stretch">
 
               {/* Info banner */}
-              <Box p={3} bg="#071523" borderRadius="md" border="1px solid" borderColor="#1e4976">
+              <Box p={3} bg={NAVY} borderRadius="md" border="1px solid" borderColor={BORDER}>
                 <HStack spacing={2} align="flex-start">
-                  <Icon as={InfoIcon} color="#0ea5e9" mt={0.5} flexShrink={0} />
-                  <Text fontSize="xs" color="#94a3b8" fontFamily="mono">
+                  <Icon as={InfoIcon} color={GRID} mt={0.5} flexShrink={0} />
+                  <Text fontSize="xs" color={DIM} fontFamily="mono">
                     Disabled content won't appear on ocean tiles. Bosses marked{' '}
                     <Badge fontSize="9px" colorScheme="blue" variant="outline">ship</Badge>{' '}
                     always appear on ship cells regardless — you can reassign individual ship tile
@@ -237,7 +247,7 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
               </Box>
 
               {/* Tile type toggles */}
-              <Box p={3} bg="#071523" borderRadius="md" border="1px solid" borderColor="#1e4976">
+              <Box p={3} bg={NAVY} borderRadius="md" border="1px solid" borderColor={BORDER}>
                 <Text {...headerStyle} mb={2}>Tile Types</Text>
                 <HStack spacing={4}>
                   {[
@@ -252,7 +262,7 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                       colorScheme="cyan"
                       size="sm"
                     >
-                      <Text fontSize="sm" color={isMetricEnabled(key) ? '#e2e8f0' : '#475569'}>
+                      <Text fontSize="sm" color={isMetricEnabled(key) ? TEXT : '#475569'}>
                         {label}
                       </Text>
                     </Checkbox>
@@ -263,11 +273,11 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
               <Accordion allowMultiple defaultIndex={[0]}>
 
                 {/* BOSSES */}
-                <AccordionItem borderColor="#1e4976">
+                <AccordionItem borderColor={BORDER}>
                   <AccordionButton _hover={{ bg: 'whiteAlpha.50' }}>
                     <Box flex="1" textAlign="left">
                       <HStack>
-                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color="#e2e8f0">⚔️ Bosses</Text>
+                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={TEXT}>⚔️ Bosses</Text>
                         <Badge colorScheme="cyan" variant="subtle">
                           {getSelectedCount('bosses', Object.values(soloBosses).map((b) => ({ id: b.id })))} selected
                         </Badge>
@@ -298,11 +308,11 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                 </AccordionItem>
 
                 {/* RAIDS */}
-                <AccordionItem borderColor="#1e4976">
+                <AccordionItem borderColor={BORDER}>
                   <AccordionButton _hover={{ bg: 'whiteAlpha.50' }}>
                     <Box flex="1" textAlign="left">
                       <HStack>
-                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color="#e2e8f0">🏛️ Raids</Text>
+                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={TEXT}>🏛️ Raids</Text>
                         <Badge colorScheme="cyan" variant="subtle">{getSelectedCount('raids', raidList)} selected</Badge>
                       </HStack>
                     </Box>
@@ -326,11 +336,11 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                 </AccordionItem>
 
                 {/* SKILLS */}
-                <AccordionItem borderColor="#1e4976">
+                <AccordionItem borderColor={BORDER}>
                   <AccordionButton _hover={{ bg: 'whiteAlpha.50' }}>
                     <Box flex="1" textAlign="left">
                       <HStack>
-                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color="#e2e8f0">📊 Skills</Text>
+                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={TEXT}>📊 Skills</Text>
                         <Badge colorScheme="cyan" variant="subtle">
                           {getSelectedCount('skills', Object.values(skillOptions).flat())} selected
                         </Badge>
@@ -359,7 +369,7 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                                 colorScheme="cyan"
                                 size="sm"
                               >
-                                <Text fontSize="sm" color={isSelected('skills', skill.id) ? '#e2e8f0' : '#475569'}>
+                                <Text fontSize="sm" color={isSelected('skills', skill.id) ? TEXT : '#475569'}>
                                   {skill.icon} {skill.name}
                                 </Text>
                               </Checkbox>
@@ -372,11 +382,11 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                 </AccordionItem>
 
                 {/* MINIGAMES */}
-                <AccordionItem borderColor="#1e4976">
+                <AccordionItem borderColor={BORDER}>
                   <AccordionButton _hover={{ bg: 'whiteAlpha.50' }}>
                     <Box flex="1" textAlign="left">
                       <HStack>
-                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color="#e2e8f0">🎮 Minigames</Text>
+                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={TEXT}>🎮 Minigames</Text>
                         <Badge colorScheme="cyan" variant="subtle">
                           {getSelectedCount('minigames', Object.values(minigameOptions).flat())} selected
                         </Badge>
@@ -400,7 +410,7 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                               isShipContent={false}
                             />
                           ))}
-                          {cat !== 'pvp' && <Divider mt={2} borderColor="#1e4976" />}
+                          {cat !== 'pvp' && <Divider mt={2} borderColor={BORDER} />}
                         </Box>
                       ))}
                     </VStack>
@@ -408,11 +418,11 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                 </AccordionItem>
 
                 {/* CLUE SCROLLS */}
-                <AccordionItem borderColor="#1e4976">
+                <AccordionItem borderColor={BORDER}>
                   <AccordionButton _hover={{ bg: 'whiteAlpha.50' }}>
                     <Box flex="1" textAlign="left">
                       <HStack>
-                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color="#e2e8f0">📜 Clue Scrolls</Text>
+                        <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={TEXT}>📜 Clue Scrolls</Text>
                         <Badge colorScheme="cyan" variant="subtle">{getSelectedCount('clues', clueList)} selected</Badge>
                       </HStack>
                     </Box>
@@ -440,7 +450,7 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
 
               </Accordion>
 
-              <Divider borderColor="#1e4976" />
+              <Divider borderColor={BORDER} />
 
               {/* Validation */}
               {!canSave && (
@@ -465,14 +475,14 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                     fontFamily="mono"
                     fontSize="xs"
                     onClick={onClose}
-                    _hover={{ color: '#e2e8f0' }}
+                    _hover={{ color: TEXT }}
                   >
                     Cancel
                   </Button>
                   <Tooltip label={!canSave ? `Enable at least ${MIN_CONTENT_REQUIRED} items` : ''} isDisabled={canSave}>
                     <Button
-                      bg={canSave ? '#0ea5e9' : '#1e4976'}
-                      color={canSave ? '#071523' : '#475569'}
+                      bg={canSave ? GRID : BORDER}
+                      color={canSave ? NAVY : '#475569'}
                       fontFamily="mono"
                       fontSize="xs"
                       fontWeight="bold"
@@ -482,7 +492,7 @@ export default function BSContentSelectionModal({ isOpen, onClose, currentSelect
                       isLoading={isLoading}
                       loadingText="Saving..."
                       onClick={() => onSave(selections)}
-                      _hover={{ bg: canSave ? '#38bdf8' : '#1e4976' }}
+                      _hover={{ bg: canSave ? CYAN : BORDER }}
                     >
                       Save Selections
                     </Button>

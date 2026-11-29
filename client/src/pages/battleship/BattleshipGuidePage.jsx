@@ -5,7 +5,15 @@ import { FaArrowLeft, FaExclamationTriangle, FaInfoCircle, FaLock } from 'react-
 import usePageTitle from '../../hooks/usePageTitle';
 import { BS_FOREST_THEME, BS_NAVY_THEME } from '../../utils/battleship/bsTheme';
 
-const { background: NAVY, border: BORDER, accent: CYAN, mutedText: DIM } = BS_NAVY_THEME;
+const {
+  background: NAVY,
+  surface: CARD,
+  border: BORDER,
+  accent: CYAN,
+  grid: GRID,
+  mutedText: DIM,
+  text: TEXT,
+} = BS_NAVY_THEME;
 const { accent: GREEN } = BS_FOREST_THEME;
 const AMBER = '#fbbf24';
 const PINK = '#f472b6';
@@ -66,7 +74,7 @@ function Step({ num, title, color = CYAN, children }) {
 function Callout({ color = BORDER, icon, children }) {
   return (
     <Box
-      bg="#0d2137"
+      bg={CARD}
       border="1px solid"
       borderLeftWidth="3px"
       borderColor={BORDER}
@@ -285,7 +293,7 @@ function RefGuide() {
 
       <SectionHeader>Submission Types</SectionHeader>
       <SimpleGrid columns={[1, 2]} spacing={4} mb={4}>
-        <Box bg="#0d2137" border="1px solid" borderColor={BORDER} borderRadius="md" p={4}>
+        <Box bg={CARD} border="1px solid" borderColor={BORDER} borderRadius="md" p={4}>
           <Text fontFamily="mono" fontSize="xs" fontWeight="bold" color={CYAN} mb={2}>
             Pre-Screenshot (!bspre)
           </Text>
@@ -295,7 +303,7 @@ function RefGuide() {
             or unclear.
           </Text>
         </Box>
-        <Box bg="#0d2137" border="1px solid" borderColor={BORDER} borderRadius="md" p={4}>
+        <Box bg={CARD} border="1px solid" borderColor={BORDER} borderRadius="md" p={4}>
           <Text fontFamily="mono" fontSize="xs" fontWeight="bold" color={GREEN} mb={2}>
             Completion (!bssubmit)
           </Text>
@@ -338,7 +346,7 @@ export default function BattleshipGuidePage() {
           position="absolute"
           inset={0}
           opacity={0.04}
-          backgroundImage="repeating-linear-gradient(0deg, #0ea5e9 0px, #0ea5e9 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, #0ea5e9 0px, #0ea5e9 1px, transparent 1px, transparent 40px)"
+          backgroundImage={`repeating-linear-gradient(0deg, ${GRID} 0px, ${GRID} 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, ${GRID} 0px, ${GRID} 1px, transparent 1px, transparent 40px)`}
           pointerEvents="none"
         />
         <Box maxW="900px" mx="auto" px={[4, 6, 8]} py={[10, 14]} position="relative" zIndex={1}>
@@ -359,7 +367,7 @@ export default function BattleshipGuidePage() {
             fontFamily="mono"
             fontSize={['2xl', '4xl']}
             fontWeight="bold"
-            color="#e2e8f0"
+            color={TEXT}
             letterSpacing="widest"
             textTransform="uppercase"
             lineHeight="1"
@@ -421,7 +429,7 @@ export default function BattleshipGuidePage() {
               letterSpacing="widest"
               textTransform="uppercase"
               leftIcon={<Icon as={FaArrowLeft} boxSize={3} />}
-              _hover={{ bg: '#0d2137', borderColor: CYAN }}
+              _hover={{ bg: CARD, borderColor: CYAN }}
             >
               Back to Campaigns
             </Button>
