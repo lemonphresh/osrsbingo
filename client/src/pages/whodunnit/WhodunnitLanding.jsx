@@ -20,6 +20,7 @@ import { isWhodunnitEnabled } from '../../config/featureFlags';
 import usePageTitle from '../../hooks/usePageTitle';
 import WhodunnitDesk from '../../organisms/whodunnit/WhodunnitDesk';
 import CaseRules from '../../organisms/whodunnit/CaseRules';
+import EgRaffleCallout from '../../organisms/whodunnit/EgRaffleCallout';
 import {
   WD_COLORS,
   WD_FONTS,
@@ -182,6 +183,9 @@ const WhodunnitLanding = () => {
             <>
               {/* Expanded for first-timers, collapsed once you have a case on file. */}
               <CaseRules defaultOpen={campaigns.length === 0} />
+
+              {/* Outside the (collapsible) rules so it's always visible. */}
+              <EgRaffleCallout title="Solve the case, enter the raffle." />
 
               {active.length > 0 && (
                 <Box>
