@@ -29,8 +29,6 @@ const discordRoutes = require('./routes/discord');
 const { startWomSyncScheduler } = require('./utils/womSync');
 const { startGroupGoalScheduler } = require('./utils/groupDashboard/groupGoalScheduler');
 const { startTrackScapeScheduler } = require('./utils/trackScape/trackScapeScheduler');
-const { startRainbowEventScheduler } = require('./utils/rainbow/rainbowEventScheduler');
-const { startSpoopyEventScheduler } = require('./utils/spoopy/spoopyEventScheduler');
 const { startCFTurnTimer } = require('./utils/championForge/cfTurnTimer');
 const { startBSScheduler } = require('./utils/battleship/bsScheduler');
 const logger = require('./utils/logger');
@@ -706,8 +704,8 @@ server.start().then(async () => {
   startWomSyncScheduler();
   startGroupGoalScheduler();
   startTrackScapeScheduler();
-  startRainbowEventScheduler();
-  startSpoopyEventScheduler();
+  // Rainbow Bingo is retired: its per-minute event scheduler is no longer started.
+  // Spoopy is retired: its per-minute event scheduler is no longer started.
   startCFTurnTimer();
   startBSScheduler();
 

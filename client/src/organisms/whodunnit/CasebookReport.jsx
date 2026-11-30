@@ -3,10 +3,12 @@ import { Box, Text, VStack, HStack, Heading, Badge, Divider } from '@chakra-ui/r
 import { getNode } from '../../utils/whodunnit/storyEngine';
 
 function formatDuration(seconds) {
-  if (seconds == null) return '—';
-  const h = Math.floor(seconds / 3600);
+  if (seconds == null) return '-';
+  const d = Math.floor(seconds / 86400);
+  const h = Math.floor((seconds % 86400) / 3600);
   const m = Math.floor((seconds % 3600) / 60);
   const s = seconds % 60;
+  if (d > 0) return `${d}d ${h}h`;
   if (h > 0) return `${h}h ${m}m`;
   if (m > 0) return `${m}m ${s}s`;
   return `${s}s`;
@@ -43,7 +45,7 @@ const CasebookReport = forwardRef(({ story, campaign }, ref) => {
             {campaign.agencyName}
           </Heading>
           <Text fontSize="sm" color="#6a5232" mt={1}>
-            A Gielinor Whodunnit — case closed
+            A Gielinor Whodunnit · case closed
           </Text>
         </Box>
 
@@ -100,7 +102,7 @@ const CasebookReport = forwardRef(({ story, campaign }, ref) => {
                 <HStack key={p.id} fontSize="sm" justify="space-between">
                   <HStack spacing={2} minW="0" flex="1">
                     <Text color="#8a6e3f" flexShrink={0}>
-                      #{node?.index ?? '—'}
+                      #{node?.index ?? '?'}
                     </Text>
                     <Text isTruncated>{node?.title || p.nodeId}</Text>
                     {hintCount > 0 && (
@@ -125,7 +127,7 @@ const CasebookReport = forwardRef(({ story, campaign }, ref) => {
             "Case declared solved by defendant. Investigators exonerated. Damages waived."
           </Text>
           <Text fontSize="xs" color="#8a6e3f" mt={2}>
-            — Watson, Master Investigator
+            ~ Watson, Master Investigator
           </Text>
         </Box>
       </VStack>

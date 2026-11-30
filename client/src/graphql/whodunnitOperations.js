@@ -14,6 +14,8 @@ export const WHODUNNIT_MEMBER_FIELDS = gql`
       username
       rsn
       displayName
+      discordUserId
+      discordAvatar
     }
   }
 `;
@@ -151,8 +153,26 @@ export const GET_WHODUNNIT_STORY = gql`
   }
 `;
 
+// Admin-only: full story tree with every clue's canonical answer, accept
+// variants, and hint intact. Powers the site admin answer-key page.
+export const GET_WHODUNNIT_ANSWER_KEY = gql`
+  query WhodunnitAnswerKey {
+    whodunnitAnswerKey {
+      id
+      title
+      subtitle
+      startNodeId
+      nodes
+    }
+  }
+`;
+
+// Eternal Gems' Discord server. The admin ledger flags team members who are
+// in it (checked server-side via the bot; admin-only field).
+export const ETERNAL_GEMS_GUILD_ID = '649974578424184833';
+
 export const GET_ALL_WHODUNNIT_CAMPAIGNS = gql`
-  query AllWhodunnitCampaigns {
+  query AllWhodunnitCampaigns($egGuildId: String!) {
     allWhodunnitCampaigns {
       id
       campaignId
@@ -160,6 +180,7 @@ export const GET_ALL_WHODUNNIT_CAMPAIGNS = gql`
       status
       currentNodeId
       createdAt
+      updatedAt
       completedAt
       totalDurationSeconds
       primeSuspect
@@ -173,10 +194,14 @@ export const GET_ALL_WHODUNNIT_CAMPAIGNS = gql`
       members {
         id
         userId
+        isCreator
+        inEternalGems: inGuild(guildId: $egGuildId)
         user {
           id
           rsn
           username
+          discordUserId
+          discordAvatar
         }
       }
       nodeProgress {
@@ -293,6 +318,13 @@ export const UPDATE_WHODUNNIT_PRIME_SUSPECT = gql`
   }
 `;
 
+// Ephemeral presence ping: heartbeat, typing state, or leaving.
+export const WHODUNNIT_PRESENCE = gql`
+  mutation WhodunnitPresence($campaignId: ID!, $clueId: String, $typing: Boolean, $leaving: Boolean) {
+    whodunnitPresence(campaignId: $campaignId, clueId: $clueId, typing: $typing, leaving: $leaving)
+  }
+`;
+
 // ── Subscriptions ────────────────────────────────────────────────────────
 
 export const WHODUNNIT_CAMPAIGN_UPDATED = gql`
@@ -302,4 +334,16 @@ export const WHODUNNIT_CAMPAIGN_UPDATED = gql`
     }
   }
   ${WHODUNNIT_CAMPAIGN_FIELDS}
+`;
+
+export const WHODUNNIT_PRESENCE_UPDATED = gql`
+  subscription WhodunnitPresenceUpdated($campaignId: ID!) {
+    whodunnitPresenceUpdated(campaignId: $campaignId) {
+      campaignId
+      userId
+      clueId
+      typing
+      leaving
+    }
+  }
 `;

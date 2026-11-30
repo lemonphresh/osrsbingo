@@ -15,11 +15,11 @@
         },
         {
           "speaker": "watson",
-          "text": "You. All of you. You have been chosen. Snowflake here has suffered a great injustice, and I — Watson, master investigator, currently between master clue commissions — have accepted the case pro bono. A snowglobe, intended as a holiday gift for a certain enthusiastic troll of the north named after a body part he tried to consume at birth, has gone missing. That is all we know. That is enough."
+          "text": "You. All of you. You have been chosen. Snowflake here has suffered a great injustice, and I (Watson, master investigator, currently between master clue commissions) have accepted the case pro bono. A snowglobe, intended as a holiday gift for a certain enthusiastic troll of the north named after a body part he tried to consume at birth, has gone missing. That is all we know. That is enough."
         },
         {
           "speaker": "watson",
-          "text": "You each carry a small notebook. Every answer you collect will be logged there for your convenience. There is also a field marked **Prime Suspect** — I encourage you to update it as your instincts sharpen. It is not, strictly speaking, necessary — I have already solved this case in my head and know precisely whodunnit. But if your suspicions happen to align with my own eventual conclusions, I shall regard you with slightly deeper professional respect. Not much. But some."
+          "text": "You each carry a small notebook. Every answer you collect will be logged there for your convenience. There is also a field marked **Prime Suspect**. I encourage you to update it as your instincts sharpen. It is not, strictly speaking, necessary. I have already solved this case in my head and know precisely whodunnit. But if your suspicions happen to align with my own eventual conclusions, I shall regard you with slightly deeper professional respect. Not much. But some."
         }
       ],
       "input": {
@@ -41,7 +41,7 @@
       "blocks": [
         {
           "speaker": "watson",
-          "text": "Three hunches, all overnight. They cannot be more different from one another. Please pursue all three. I will remain here, thinking hard and staring stoically out my window. Report back — or don't, I'll be here."
+          "text": "Three hunches, all overnight. They cannot be more different from one another. Please pursue all three. I will remain here, thinking hard and staring stoically out my window. Report back. Or don't, I'll be here."
         },
         {
           "speaker": "character_aside",
@@ -72,7 +72,7 @@
           "answer": "1",
           "accept": ["1", "1gp", "1 coin", "one"],
           "hint": "Gu'Tanoth.",
-          "subject": "gp — ogre trader's cheapest item"
+          "subject": "gp (ogre trader's cheapest item)"
         }
       ],
       "nextNodeId": "node-3"
@@ -85,7 +85,7 @@
       "blocks": [
         {
           "speaker": "watson",
-          "text": "Three more leads. I've noticed a pattern — well, two of them involve beautiful things of nature. The third has nothing to do with anything, but I feel it belongs. Trust the pattern. Trust me."
+          "text": "Three more leads. I've noticed a pattern. Well, two of them involve beautiful things of nature. The third has nothing to do with anything, but I feel it belongs. Trust the pattern. Trust me."
         }
       ],
       "clues": [
@@ -194,12 +194,12 @@
           "answer": "3",
           "accept": ["3", "three", "3gp", "3 coins"],
           "hint": "Pollnivneach.",
-          "subject": "gp — kebab"
+          "subject": "gp (kebab)"
         },
         {
           "id": "5b",
           "label": "Clue 5b",
-          "prompt": "In a coastal town celebrated for its lines and nets, one shop stocks one item unlike the others — small, round, and transparent. Purchase one and find the occupant. Examine when they're home.",
+          "prompt": "In a coastal town celebrated for its lines and nets, one shop stocks one item unlike the others: small, round, and transparent. Purchase one and find the occupant. Examine when they're home.",
           "answer": "tiny greenfish",
           "accept": ["tiny greenfish", "a tiny greenfish"],
           "hint": "Catherby."
@@ -233,7 +233,7 @@
           "answer": "2500",
           "accept": ["2500", "2500gp", "2500 coins", "2,500"],
           "hint": "Great Conch, in the far south.",
-          "subject": "gp — Tortugan Shield"
+          "subject": "gp (Tortugan Shield)"
         },
         {
           "id": "6b",
@@ -261,11 +261,11 @@
         {
           "id": "7",
           "label": "Clue 7",
-          "prompt": "Behind the bar of a certain pirate haunt stands a barkeep who remembers everyone by their drink order. Ask him what he charges for the greenest cocktail on his menu — the one Snowflake claims to have wept into.",
+          "prompt": "Behind the bar of a certain pirate haunt stands a barkeep who remembers everyone by their drink order. Ask him what he charges for the greenest cocktail on his menu, the one Snowflake claims to have wept into.",
           "answer": "20",
           "accept": ["20", "twenty", "20gp", "20 coins"],
           "hint": "The Pandemonium pub.",
-          "subject": "gp — green cocktail"
+          "subject": "gp (green cocktail)"
         }
       ]
     },
@@ -363,7 +363,7 @@
         {
           "id": "10",
           "label": "Clue 10",
-          "prompt": "Solve this anagram (drop the hyphens once you've placed them): **ZAK HUT HEARTZ**. Find the hyphenated individual whose name those letters spell — you'll find him across from a great arena of combat. Do not speak with him. Simply count the closed containers within a few paces of where he stands.",
+          "prompt": "Solve this anagram (drop the hyphens once you've placed them): **ZAK HUT HEARTZ**. Find the hyphenated individual whose name those letters spell. You'll find him across from a great arena of combat. Do not speak with him. Simply count the closed containers within a few paces of where he stands.",
           "answer": "17",
           "accept": ["17", "seventeen"],
           "hint": "The unscrambled name: \"TzHaar-Ket-Zuh.\"",
@@ -448,7 +448,7 @@
           "answer": "65",
           "accept": ["65", "sixty-five", "sixty five"],
           "hint": "The Hunter's Guild.",
-          "subject": "gp — grey wolf fur"
+          "subject": "gp (grey wolf fur)"
         }
       ],
       "nextNodeId": "choice-b"
@@ -471,14 +471,14 @@
           "label": "Brave the wastes first",
           "description": "Straight into the lawless zone.",
           "path": ["node-14", "node-15", "node-16"],
-          "mergeFlavor": "The wastes first. I would have advised precisely this, had I been advising. Impressive fortitude — you're not dead, and that's more than I can say for the last group I sent. Sit for a moment. Have some tea. There is still much tea. Then, onwards."
+          "mergeFlavor": "The wastes first. I would have advised precisely this, had I been advising. Impressive fortitude: you're not dead, and that's more than I can say for the last group I sent. Sit for a moment. Have some tea. There is still much tea. Then, onwards."
         },
         {
           "key": "B2",
           "label": "Face the enthusiasts first",
           "description": "Save the potentially fatal errand for later.",
           "path": ["node-16", "node-15", "node-14"],
-          "mergeFlavor": "The enthusiasts first. I would have advised precisely this, had I been advising. Very tactical — save the potentially fatal errand for later. Sit for a moment. Have some tea. There is still much tea. Then, onwards."
+          "mergeFlavor": "The enthusiasts first. I would have advised precisely this, had I been advising. Very tactical: save the potentially fatal errand for later. Sit for a moment. Have some tea. There is still much tea. Then, onwards."
         }
       ],
       "convergeNodeId": "node-17"
@@ -506,7 +506,7 @@
         {
           "id": "14b",
           "label": "Clue 14b",
-          "prompt": "A drunk bartender in a small starter town swears he saw as many snowglobe-carrying patrons today as there are red seats at his bar. Count the red seats. He is unreliable — the truth is she went in and out this many times, but he cannot tell them apart.",
+          "prompt": "A drunk bartender in a small starter town swears he saw as many snowglobe-carrying patrons today as there are red seats at his bar. Count the red seats. He is unreliable. The truth is she went in and out this many times, but he cannot tell them apart.",
           "answer": "7",
           "accept": ["7", "seven"],
           "hint": "The Lumbridge pub. Red only.",
@@ -581,7 +581,7 @@
           "answer": "2600",
           "accept": ["2600", "2600gp", "2600 coins", "2,600"],
           "hint": "Taverley sword shop.",
-          "subject": "gp — mithril 2h sword"
+          "subject": "gp (mithril 2h sword)"
         },
         {
           "id": "16c",
@@ -636,7 +636,7 @@
         {
           "id": "17d",
           "label": "Clue 17d",
-          "prompt": "West of the great cavern entrance surrounded by capybara, tropical birds and great jungle trees stand two figures near their own lonely trees — or perhaps reunited at last if you've already helped them before — a pair who, upon examination, have shared intentions with one another. Note the location where love has led them both.",
+          "prompt": "West of the great cavern entrance surrounded by capybara, tropical birds and great jungle trees stand two figures near their own lonely trees (or perhaps reunited at last, if you've already helped them before), a pair who, upon examination, have shared intentions with one another. Note the location where love has led them both.",
           "answer": "places less explored",
           "accept": ["places less explored", "to places less explored"],
           "hint": "West of Tonali Cavern (near Aldarin)."
@@ -675,7 +675,7 @@
           "answer": "80",
           "accept": ["80", "eighty", "80gp", "80 coins"],
           "hint": "Lowe's shop in Varrock.",
-          "subject": "gp — adamant arrow"
+          "subject": "gp (adamant arrow)"
         },
         {
           "id": "18b",
@@ -684,12 +684,12 @@
           "answer": "140",
           "accept": ["140", "140gp", "140 coins"],
           "hint": "Pollnivneach market.",
-          "subject": "gp — empty jug pack"
+          "subject": "gp (empty jug pack)"
         },
         {
           "id": "18c",
           "label": "Clue 18c",
-          "prompt": "Solve this anagram: **ROOTIZ**. Find the grumpy shopkeeper in a city of subterranean stone whose name those letters spell. His shop tagline claims to gear you up — for what, exactly?",
+          "prompt": "Solve this anagram: **ROOTIZ**. Find the grumpy shopkeeper in a city of subterranean stone whose name those letters spell. His shop tagline claims to gear you up. For what, exactly?",
           "answer": "the mines",
           "accept": ["the mines", "for the mines", "mines"],
           "hint": "The unscrambled name: \"Tizoro.\""
@@ -701,7 +701,7 @@
           "answer": "green",
           "accept": ["green"],
           "hint": "The unscrambled name: \"Narnode.\"",
-          "subject": "— Narnode's pants"
+          "subject": "(Narnode's pants)"
         },
         {
           "id": "18e",

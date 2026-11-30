@@ -68,7 +68,7 @@ const TermsPage = () => {
             </Heading>
             <Text mb={2}>
               The Service offers tools to run community competitions (Gielinor Rush, Battleship,
-              Champion Forge, Spoopy, Blind Draft, Group Dashboard, etc.). If you host an event:
+              Champion Forge, Blind Draft, Group Dashboard, etc.). If you host an event:
             </Text>
             <UnorderedList spacing={2} pl={4}>
               <ListItem>

@@ -83,8 +83,8 @@ export const FEATURE_FLAGS = Object.freeze([
     envValue: process.env.REACT_APP_WHODUNNIT_ENABLED,
     effects: [
       'Enables all authenticated Whodunnit landing, creation, campaign, completion, admin, and playground routes.',
-      'Navigation, the top banner, and profile promotion only appear December 15–31 for everyone, based on the visitor’s local browser date.',
-      'Direct authenticated access works year-round while enabled. Forcing it on outside December enables the routes without showing seasonal promotion.',
+      'Navigation, the top banner, and profile promotion only appear December 15 through January 5 for everyone, based on the visitor’s local browser date.',
+      'Direct authenticated access works year-round while enabled. Forcing it on outside that window enables the routes without showing seasonal promotion.',
     ],
   },
 ]);
@@ -196,5 +196,9 @@ export const isBattleshipEnabled = (user) => isFeatureEnabled(FEATURE_FLAG_KEYS.
 
 export const isWhodunnitEnabled = (user) => isFeatureEnabled(FEATURE_FLAG_KEYS.WHODUNNIT, user);
 
+// Promotion window: December 15 through January 5 (inclusive), by the
+// visitor's local date. Drives the nav banner, the drawer's Seasonal section,
+// and the profile banner. Routes themselves are gated only by the flag.
 export const isWhodunnitSeason = (date = new Date()) =>
-  date.getMonth() === 11 && date.getDate() >= 15;
+  (date.getMonth() === 11 && date.getDate() >= 15) ||
+  (date.getMonth() === 0 && date.getDate() <= 5);

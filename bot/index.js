@@ -21,29 +21,20 @@ const leaderboard = require('./commands/leaderboard');
 const championforge = require('./commands/championforge');
 const championforgeHelp = championforge.help;
 const championforgePresubmit = championforge.cfpresubmit;
-const rainbowbingo = require('./commands/rainbowbingo');
-const rbpre = rainbowbingo.rbpre;
+// Rainbow Bingo (June 2026) is retired: its commands (./commands/rainbowbingo)
+// are intentionally not registered, so !rainbowbingo / !rbpre are ignored.
 const battleship = require('./commands/battleship');
 const battleshipHelp = battleship.help;
 const battleshipPre = battleship.bspre;
-const spoopy = require('./commands/spoopy');
-const spoopyPre = spoopy.spoopypre;
-const spoopyA = spoopy.spoopya;
-const spoopyB = spoopy.spoopyb;
-// Step-inside gauntlet + bail-out. Have to be registered here or the bot's
-// command router silently drops them.
-const spoopyStepInside = spoopy.stepinside;
-const spoopyImSerious = spoopy.imserious;
-const spoopyNoGoingBack = spoopy.nogoingback;
-const spoopyNevermind = spoopy.nevermind;
+// Spoopy (Halloween 2026) is retired: its commands (./commands/spoopy) are
+// intentionally not registered, so !spoopy etc. are ignored like any unknown
+// command instead of replying.
 const ping = require('./commands/ping');
 
 const commands = [
   gielinorrush, nodes, submit, leaderboard, championforge, championforgeHelp,
-  championforgePresubmit, rainbowbingo, rbpre, battleship, battleshipHelp,
+  championforgePresubmit, battleship, battleshipHelp,
   battleshipPre,
-  spoopy, spoopyPre, spoopyA, spoopyB,
-  spoopyStepInside, spoopyImSerious, spoopyNoGoingBack, spoopyNevermind,
   ping,
 ];
 

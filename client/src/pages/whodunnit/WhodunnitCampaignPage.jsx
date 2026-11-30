@@ -38,6 +38,7 @@ import {
 import { useAuth } from '../../providers/AuthProvider';
 import { isWhodunnitEnabled } from '../../config/featureFlags';
 import usePageTitle from '../../hooks/usePageTitle';
+import useWhodunnitPresence from '../../hooks/useWhodunnitPresence';
 
 const WhodunnitCampaignPage = () => {
   const { campaignId } = useParams();
@@ -70,6 +71,18 @@ const WhodunnitCampaignPage = () => {
   const [updateSuspectMutation] = useMutation(UPDATE_WHODUNNIT_PRIME_SUSPECT);
 
   const campaign = data?.whodunnitCampaign;
+
+  // Who's on the case right now + who's typing where. Only for team
+  // members on an active case (admins viewing someone else's case don't
+  // announce themselves).
+  const isMember = Boolean(
+    campaign?.members?.some((m) => String(m.userId) === String(user?.id)),
+  );
+  const { presentUserIds, typingByClue, reportTyping } = useWhodunnitPresence(
+    campaignId,
+    user?.id,
+    isMember && campaign?.status === 'ACTIVE',
+  );
 
   // If campaign becomes COMPLETE, route to the summary page.
   useEffect(() => {
@@ -177,9 +190,28 @@ const WhodunnitCampaignPage = () => {
     await refetch();
   };
 
-  const subtitle = currentNode
-    ? `Currently working: ${currentNode.title}`
-    : 'Case in progress';
+  // Chapter progress for the header: chapters are the indexed story nodes;
+  // a chapter counts as done once its progress row has been closed.
+  const totalChapters = Math.max(
+    0,
+    ...Object.values(story?.nodes || {}).map((n) => n.index || 0),
+  );
+  const completedChapters = new Set(
+    (campaign.nodeProgress || [])
+      .filter((p) => p.endedAt && getNode(story, p.nodeId)?.index)
+      .map((p) => p.nodeId),
+  ).size;
+  const progress = totalChapters
+    ? {
+        completed: completedChapters,
+        total: totalChapters,
+        label: currentNode?.index
+          ? `Chapter ${currentNode.index} of ${totalChapters}`
+          : currentNode?.type === 'choice'
+            ? 'A decision'
+            : `${completedChapters} of ${totalChapters} chapters`,
+      }
+    : null;
 
   return (
     <WhodunnitDesk>
@@ -191,8 +223,21 @@ const WhodunnitCampaignPage = () => {
         icon={FaSnowflake}
         sealLabel="OPEN"
         storageKey={`campaign-${campaignId}-${campaign.currentNodeId}`}
+        addressee={campaign.agencyName !== 'Untitled Case' ? campaign.agencyName : undefined}
+        letterKicker={
+          currentNode?.index
+            ? `Case file · Chapter ${currentNode.index}`
+            : currentNode?.type === 'choice'
+              ? 'Case file · A decision'
+              : 'From the Casebook of Watson'
+        }
+        letterTitle={currentNode?.title || 'Case File'}
       />
-      <CampaignHeader campaign={campaign} subtitle={subtitle} />
+      <CampaignHeader
+        campaign={campaign}
+        progress={progress}
+        presentUserIds={isMember ? presentUserIds : undefined}
+      />
       <Box maxW="1200px" mx="auto" px={5} py={6}>
         <Grid templateColumns={{ base: '1fr', lg: '1fr 320px' }} gap={6}>
           <GridItem>
@@ -206,13 +251,17 @@ const WhodunnitCampaignPage = () => {
                 onAdvance={onAdvance}
                 onChoose={onChoose}
                 onSetAgencyName={onSetAgencyName}
+                typingByClue={typingByClue}
+                onTyping={reportTyping}
               />
             ) : (
               <Text color="red.300">Unknown node: {campaign.currentNodeId}</Text>
             )}
           </GridItem>
 
-          <GridItem>
+          {/* Notebook is a sidebar on desktop, and sits above the case file
+              on phones so the prime suspect isn't buried at the bottom. */}
+          <GridItem order={{ base: -1, lg: 0 }}>
             <DetectiveNotebook
               story={story}
               campaign={campaign}

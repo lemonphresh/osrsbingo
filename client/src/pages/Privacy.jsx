@@ -39,7 +39,7 @@ const PrivacyPage = () => {
               </ListItem>
               <ListItem>
                 <strong>Content you create:</strong> Bingo boards, draft rooms, events (Gielinor
-                Rush, Battleship, Champion Forge, Spoopy, Whodunnit), group dashboards, and the
+                Rush, Battleship, Champion Forge, Whodunnit), group dashboards, and the
                 tiles / tasks / settings associated with them.
               </ListItem>
               <ListItem>
@@ -148,7 +148,7 @@ const PrivacyPage = () => {
               </ListItem>
               <ListItem>
                 <strong>Local storage:</strong> Caches short-lived tokens so anonymous captains in
-                a draft room can rejoin, per-event flags like "I've seen the Spoopy rules modal,"
+                a draft room can rejoin, flags like which banners or rules pop-ups you've already dismissed,
                 and similar session niceties. All of this is scoped to your browser and can be
                 cleared via your browser's site data settings.
               </ListItem>

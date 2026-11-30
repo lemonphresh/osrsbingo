@@ -67,12 +67,15 @@ describe('feature flag resolution', () => {
     expect(flags.isGielinorRushEnabled(secondAdmin)).toBe(false);
   });
 
-  it('limits Whodunnit season to December 15 through December 31', () => {
+  it('limits Whodunnit season to December 15 through January 5', () => {
     const flags = loadFeatureFlags('false');
 
     expect(flags.isWhodunnitSeason(new Date(2026, 11, 14))).toBe(false);
     expect(flags.isWhodunnitSeason(new Date(2026, 11, 15))).toBe(true);
     expect(flags.isWhodunnitSeason(new Date(2026, 11, 31))).toBe(true);
-    expect(flags.isWhodunnitSeason(new Date(2027, 0, 1))).toBe(false);
+    expect(flags.isWhodunnitSeason(new Date(2027, 0, 1))).toBe(true);
+    expect(flags.isWhodunnitSeason(new Date(2027, 0, 5, 23, 59))).toBe(true);
+    expect(flags.isWhodunnitSeason(new Date(2027, 0, 6))).toBe(false);
+    expect(flags.isWhodunnitSeason(new Date(2027, 1, 3))).toBe(false);
   });
 });

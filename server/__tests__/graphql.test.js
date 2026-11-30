@@ -1802,3 +1802,60 @@ describe('Spoopy Subscriptions', () => {
 });
 
 console.log('✅ GraphQL Schema Validation Tests Loaded');
+
+// ============================================================
+// WHODUNNIT
+// ============================================================
+
+describe('Whodunnit Operations', () => {
+  test('WHODUNNIT_ANSWER_KEY (admin-only full story)', () => {
+    const result = validateOperation(`
+      query WhodunnitAnswerKey {
+        whodunnitAnswerKey { id title subtitle startNodeId nodes }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('WHODUNNIT_PRESENCE mutation', () => {
+    const result = validateOperation(`
+      mutation WhodunnitPresence($campaignId: ID!, $clueId: String, $typing: Boolean, $leaving: Boolean) {
+        whodunnitPresence(campaignId: $campaignId, clueId: $clueId, typing: $typing, leaving: $leaving)
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('WHODUNNIT_PRESENCE_UPDATED subscription', () => {
+    const result = validateOperation(`
+      subscription WhodunnitPresenceUpdated($campaignId: ID!) {
+        whodunnitPresenceUpdated(campaignId: $campaignId) {
+          campaignId userId clueId typing leaving
+        }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('admin ledger: team member guild membership', () => {
+    const result = validateOperation(`
+      query AllWhodunnitCampaigns($egGuildId: String!) {
+        allWhodunnitCampaigns {
+          members { userId isCreator inEternalGems: inGuild(guildId: $egGuildId) }
+        }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('team members expose Discord avatar fields', () => {
+    const result = validateOperation(`
+      query WhodunnitCampaign($campaignId: ID!) {
+        whodunnitCampaign(campaignId: $campaignId) {
+          members { userId user { id rsn discordUserId discordAvatar } }
+        }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+});

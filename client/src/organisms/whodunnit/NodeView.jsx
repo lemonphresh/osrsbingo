@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Heading,
   Text,
   Button,
   VStack,
   HStack,
   Input,
-  Divider,
+  SimpleGrid,
 } from '@chakra-ui/react';
+import { CheckIcon } from '@chakra-ui/icons';
 import StoryBlocks from './StoryBlocks';
 import PuzzleClueCard from './PuzzleClueCard';
 import {
@@ -16,7 +16,7 @@ import {
   isNodeComplete,
   mergeFlavorForNode,
 } from '../../utils/whodunnit/storyEngine';
-import { WD_COLORS, WD_FONTS } from './whodunnitTheme';
+import { WD_COLORS, WD_FONTS, PAPER_CARD_SX, paperRotation } from './whodunnitTheme';
 
 // Dispatcher for a story node. Renders the right sub-view based on
 // node.type and drives all the "next" mechanics (submit, hint, choice,
@@ -30,6 +30,8 @@ const NodeView = ({
   onAdvance,
   onChoose,
   onSetAgencyName,
+  typingByClue,   // Map clueId -> [userId] of teammates typing (optional)
+  onTyping,       // (clueId) => void, called on keystrokes (optional)
 }) => {
   const node = getNode(story, nodeId);
   if (!node) {
@@ -50,26 +52,50 @@ const NodeView = ({
   });
 
   const nodeComplete = isNodeComplete(node, answersForNode);
+  const clues = node.clues || [];
+  const solvedIds = new Set(answersForNode.filter((a) => a.correct).map((a) => a.clueId));
+  const solvedCount = clues.filter((c) => solvedIds.has(c.id)).length;
+
+  const kicker =
+    node.type === 'choice'
+      ? 'A decision'
+      : node.type === 'narrative_ending'
+        ? 'The conclusion'
+        : node.index != null
+          ? `Chapter ${node.index}`
+          : 'Case file';
 
   return (
     <VStack align="stretch" spacing={6}>
       <Box>
-        <Text fontSize="xs" color="gray.500" textTransform="uppercase" letterSpacing="0.1em" mb={1}>
-          {node.type === 'choice' ? 'Choice point' : `Node ${node.index ?? '—'}`}
+        <HStack spacing={3} mb={2}>
+          <Text
+            fontFamily={WD_FONTS.typewriter}
+            fontSize="xs"
+            letterSpacing="0.3em"
+            textTransform="uppercase"
+            color={WD_COLORS.waxHighlight}
+          >
+            {kicker}
+          </Text>
+          <Box flex={1} h="1px" bg="rgba(201, 160, 76, 0.25)" />
+        </HStack>
+        <Text
+          as="h2"
+          fontFamily={WD_FONTS.heading}
+          fontStyle="italic"
+          fontSize={{ base: '2xl', md: '4xl' }}
+          lineHeight="1.1"
+          color={WD_COLORS.paper}
+        >
+          {node.title}
         </Text>
-        <Heading size="lg" color="white">{node.title}</Heading>
       </Box>
 
-      {merge && (
-        <Box bg="rgba(120, 80, 200, 0.08)" borderLeft="3px solid" borderLeftColor="purple.400" p={3} borderRadius="md">
-          <Text fontSize="xs" color="purple.200" fontWeight="bold" mb={1} textTransform="uppercase">
-            Watson
-          </Text>
-          <Text color="purple.100">{merge}</Text>
-        </Box>
-      )}
+      {/* Watson's reaction to the path the team picked at the last choice */}
+      {merge && <StoryBlocks blocks={[{ speaker: 'watson', text: merge }]} />}
 
-      <StoryBlocks blocks={node.blocks} />
+      <StoryBlocks blocks={node.blocks} team={campaign.members} />
 
       {node.type === 'narrative' && (
         <NarrativeAdvance node={node} campaign={campaign} onAdvance={onAdvance} onSetAgencyName={onSetAgencyName} disabled={isComplete} />
@@ -77,18 +103,35 @@ const NodeView = ({
 
       {(node.type === 'single_puzzle' || node.type === 'multi_puzzle') && (
         <>
-          <Divider borderColor="#1e4976" />
-          <VStack align="stretch" spacing={4}>
-            {node.clues.map((clue) => {
+          <HStack spacing={3} pt={2}>
+            <Text
+              fontFamily={WD_FONTS.typewriter}
+              fontSize="xs"
+              letterSpacing="0.3em"
+              textTransform="uppercase"
+              color={WD_COLORS.brassLight}
+              flexShrink={0}
+            >
+              {clues.length === 1 ? 'The lead' : `The leads (${clues.length})`}
+            </Text>
+            <Box flex={1} h="1px" bg="rgba(201, 160, 76, 0.25)" />
+          </HStack>
+          <VStack align="stretch" spacing={5}>
+            {clues.map((clue) => {
               const existing = answersForNode.find((a) => a.clueId === clue.id);
               return (
                 <PuzzleClueCard
                   key={clue.id}
                   clue={clue}
                   submittedAnswer={existing?.answer || null}
+                  submittedBy={existing?.submittedBy?.rsn || existing?.submittedBy?.username || null}
                   isCorrect={existing?.correct || false}
                   hintUsed={hintUsedIds.has(clue.id)}
                   hintText={revealedHintById.get(clue.id) || null}
+                  typers={(typingByClue?.get(clue.id) || [])
+                    .map((uid) => (campaign.members || []).find((m) => String(m.userId) === String(uid)))
+                    .filter(Boolean)}
+                  onTyping={onTyping ? () => onTyping(clue.id) : undefined}
                   onSubmit={(ans) => onSubmitAnswer(node.id || nodeId, clue.id, ans)}
                   onUseHint={() => onUseHint(nodeId, clue.id)}
                   disabled={isComplete}
@@ -96,27 +139,68 @@ const NodeView = ({
               );
             })}
           </VStack>
-          <Divider borderColor="rgba(255,255,255,0.08)" />
-          <HStack justify="flex-end">
+
+          {/* Progress + advance. Sits on its own strip so it reads as the
+              chapter's "file it and move on" step. */}
+          <HStack
+            justify="space-between"
+            flexWrap="wrap"
+            gap={3}
+            mt={2}
+            pt={4}
+            borderTop="1px dashed"
+            borderColor="rgba(201, 160, 76, 0.3)"
+          >
+            <HStack spacing={3}>
+              <HStack spacing={1.5}>
+                {clues.map((c) => {
+                  const done = solvedIds.has(c.id);
+                  return (
+                    <Box
+                      key={c.id}
+                      w="18px"
+                      h="18px"
+                      borderRadius="full"
+                      border="1.5px solid"
+                      borderColor={done ? WD_COLORS.fountain : 'rgba(201, 160, 76, 0.5)'}
+                      bg={done ? WD_COLORS.fountain : 'transparent'}
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="center"
+                      title={`${c.label || c.id}${done ? ': solved' : ''}`}
+                    >
+                      {done && <CheckIcon boxSize="9px" color={WD_COLORS.paper} />}
+                    </Box>
+                  );
+                })}
+              </HStack>
+              <Text fontFamily={WD_FONTS.typewriter} fontSize="sm" color={WD_COLORS.brassLight}>
+                {nodeComplete
+                  ? 'Every lead accounted for.'
+                  : `${solvedCount} of ${clues.length} solved`}
+              </Text>
+            </HStack>
             <Button
               onClick={() => onAdvance()}
               isDisabled={!nodeComplete || isComplete}
-              bg={nodeComplete ? WD_COLORS.wax : 'transparent'}
-              color={nodeComplete ? WD_COLORS.paper : WD_COLORS.brass}
-              border="1px solid"
-              borderColor={nodeComplete ? WD_COLORS.waxDeep : WD_COLORS.brassDeep}
-              _hover={nodeComplete ? { bg: WD_COLORS.waxHighlight } : undefined}
+              size="lg"
+              bg={WD_COLORS.wax}
+              color={WD_COLORS.paper}
+              _hover={{ bg: WD_COLORS.waxHighlight }}
+              _active={{ bg: WD_COLORS.waxDeep }}
+              boxShadow="0 2px 0 rgba(0,0,0,0.35)"
               _disabled={{
-                bg: 'transparent',
-                color: WD_COLORS.brassDeep,
-                borderColor: WD_COLORS.brassDeep,
+                bg: 'rgba(0,0,0,0.25)',
+                color: WD_COLORS.brass,
+                border: '1px solid',
+                borderColor: 'rgba(201, 160, 76, 0.35)',
+                boxShadow: 'none',
                 cursor: 'not-allowed',
-                opacity: 0.7,
               }}
               fontFamily={WD_FONTS.typewriter}
               letterSpacing="0.05em"
             >
-              {nodeComplete ? 'Advance to next node →' : 'Solve all clues first'}
+              {nodeComplete ? 'File it and move on →' : 'Solve every lead to continue'}
             </Button>
           </HStack>
         </>
@@ -217,42 +301,77 @@ function NarrativeAdvance({ node, campaign, onAdvance, onSetAgencyName, disabled
 }
 
 function ChoiceButtons({ node, onChoose }) {
+  const [busyKey, setBusyKey] = useState(null);
+  const choose = async (key) => {
+    if (busyKey) return;
+    setBusyKey(key);
+    try {
+      await onChoose(node.choiceKey, key);
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
   return (
-    <VStack align="stretch" spacing={3}>
-      {node.options.map((opt) => (
-        <Button
+    <SimpleGrid columns={{ base: 1, md: node.options.length }} spacing={5} pt={2}>
+      {node.options.map((opt, i) => (
+        <Box
           key={opt.key}
-          onClick={() => onChoose(node.choiceKey, opt.key)}
-          size="lg"
-          variant="outline"
-          borderColor={WD_COLORS.brassDeep}
-          bg="rgba(163, 122, 45, 0.08)"
-          _hover={{ bg: 'rgba(163, 122, 45, 0.22)', borderColor: WD_COLORS.brass }}
-          height="auto"
-          py={4}
-          whiteSpace="normal"
+          as="button"
+          type="button"
+          onClick={() => choose(opt.key)}
+          disabled={Boolean(busyKey)}
           textAlign="left"
-          justifyContent="flex-start"
+          sx={PAPER_CARD_SX}
+          p={6}
+          transform={`rotate(${paperRotation(opt.key, 1.2)}deg)`}
+          transition="transform 0.18s ease, box-shadow 0.18s ease"
+          _hover={{
+            transform: 'rotate(0deg) translateY(-3px)',
+            boxShadow: '0 4px 0 rgba(0,0,0,0.18), 0 16px 32px rgba(0,0,0,0.45)',
+          }}
+          _focusVisible={{ outline: `2px solid ${WD_COLORS.brassLight}`, outlineOffset: '3px' }}
+          opacity={busyKey && busyKey !== opt.key ? 0.6 : 1}
+          cursor={busyKey ? 'wait' : 'pointer'}
         >
-          <VStack align="stretch" spacing={1} width="100%">
-            <Text fontWeight="bold" color={WD_COLORS.brassLight} fontFamily={WD_FONTS.typewriter}>
-              {opt.label}
+          <Text
+            fontFamily={WD_FONTS.typewriter}
+            fontSize="10px"
+            letterSpacing="0.3em"
+            textTransform="uppercase"
+            color={WD_COLORS.wax}
+            mb={2}
+          >
+            Theory {String.fromCharCode(65 + i)}
+          </Text>
+          <Text
+            fontFamily={WD_FONTS.heading}
+            fontStyle="italic"
+            fontSize={{ base: 'xl', md: '2xl' }}
+            color={WD_COLORS.ink}
+            lineHeight="1.15"
+          >
+            {opt.label}
+          </Text>
+          {opt.description && (
+            <Text fontFamily={WD_FONTS.hand} fontSize="xl" color={WD_COLORS.inkFaded} mt={2} lineHeight="1.25">
+              {opt.description}
             </Text>
-            {opt.description && (
-              <Text
-                fontSize="sm"
-                color={WD_COLORS.paperShadow}
-                fontWeight="normal"
-                fontFamily={WD_FONTS.typewriter}
-                fontStyle="italic"
-              >
-                {opt.description}
-              </Text>
-            )}
-          </VStack>
-        </Button>
+          )}
+          <Text
+            fontFamily={WD_FONTS.typewriter}
+            fontSize="sm"
+            color={WD_COLORS.wax}
+            mt={5}
+            pt={3}
+            borderTop="1px dashed"
+            borderColor={WD_COLORS.paperShadow}
+          >
+            {busyKey === opt.key ? 'Filing...' : 'Pursue this first →'}
+          </Text>
+        </Box>
       ))}
-    </VStack>
+    </SimpleGrid>
   );
 }
 
