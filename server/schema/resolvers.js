@@ -12,6 +12,12 @@ const CFSubscriptions = require('./resolvers/ChampionForgeSubscriptions');
 const GroupDashboardResolvers = require('./resolvers/GroupDashboard');
 const RainbowBingoResolvers = require('./resolvers/RainbowBingo');
 const SpoopyResolvers = require('./resolvers/SpoopyBingo');
+// Spoopy and Rainbow Bingo are retired: every root resolver for them
+// requires a site admin.
+const {
+  siteAdminOnlyResolvers,
+  siteAdminOnlySubscriptions,
+} = require('../utils/retiredEvents');
 const BSResolvers = require('./resolvers/Battleship');
 const BSSubscriptions = require('./resolvers/BattleshipSubscriptions');
 const WhodunnitResolvers = require('./resolvers/Whodunnit');
@@ -153,8 +159,8 @@ const resolvers = {
     ...DraftRoomResolvers.Query,
     ...CFResolvers.Query,
     ...GroupDashboardResolvers.Query,
-    ...RainbowBingoResolvers.Query,
-    ...SpoopyResolvers.Query,
+    ...siteAdminOnlyResolvers(RainbowBingoResolvers.Query),
+    ...siteAdminOnlyResolvers(SpoopyResolvers.Query),
     ...BSResolvers.Query,
     ...WhodunnitResolvers.Query,
   },
@@ -169,8 +175,8 @@ const resolvers = {
     ...DraftRoomResolvers.Mutation,
     ...CFResolvers.Mutation,
     ...GroupDashboardResolvers.Mutation,
-    ...RainbowBingoResolvers.Mutation,
-    ...SpoopyResolvers.Mutation,
+    ...siteAdminOnlyResolvers(RainbowBingoResolvers.Mutation),
+    ...siteAdminOnlyResolvers(SpoopyResolvers.Mutation),
     ...BSResolvers.Mutation,
     ...WhodunnitResolvers.Mutation,
   },
@@ -178,8 +184,8 @@ const resolvers = {
     ...GielinorRushSubscriptions.Subscription,
     ...DraftRoomSubscriptions.DraftSubscription,
     ...CFSubscriptions.CFSubscription,
-    ...RainbowBingoResolvers.Subscription,
-    ...SpoopyResolvers.Subscription,
+    ...siteAdminOnlySubscriptions(RainbowBingoResolvers.Subscription),
+    ...siteAdminOnlySubscriptions(SpoopyResolvers.Subscription),
     ...BSSubscriptions.Subscription,
     ...WhodunnitResolvers.Subscription,
   },

@@ -113,7 +113,9 @@ const NavBar = () => {
   const showDefaultBanner = !showDecemberBanner && !showJuneBanner && isBannerOpen;
 
   return (
-    <>
+    // data-site-header lets full-screen overlays (i.e. the whodunnit
+    // envelope) start below the banners + nav instead of covering them.
+    <Box data-site-header>
       {/* December / A Gielinor Whodunnit banner */}
       <Collapse in={showDecemberBanner} animateOpacity>
         <Box
@@ -863,7 +865,21 @@ const NavBar = () => {
                       ? [
                           {
                             section: 'Site Admin',
-                            items: [{ label: 'Feature Flags', to: '/admin/flags' }],
+                            items: [
+                              { label: 'Feature Flags', to: '/admin/flags' },
+                              ...(isWhodunnitEnabled(user)
+                                ? [
+                                    {
+                                      label: 'Whodunnit Admin',
+                                      to: '/whodunnit/admin',
+                                    },
+                                    {
+                                      label: 'Whodunnit Answer Key',
+                                      to: '/whodunnit/answer-key',
+                                    },
+                                  ]
+                                : []),
+                            ],
                           },
                         ]
                       : []),
@@ -973,7 +989,7 @@ const NavBar = () => {
         </Flex>
         <HolidayEmojiFall />
       </Box>
-    </>
+    </Box>
   );
 };
 

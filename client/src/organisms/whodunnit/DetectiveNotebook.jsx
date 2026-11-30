@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Text,
@@ -8,8 +8,10 @@ import {
   Divider,
   Button,
   useDisclosure,
+  useBreakpointValue,
   Collapse,
 } from '@chakra-ui/react';
+import { CheckIcon } from '@chakra-ui/icons';
 import { getNode, getClue } from '../../utils/whodunnit/storyEngine';
 import { WD_COLORS, WD_FONTS } from './whodunnitTheme';
 
@@ -18,12 +20,12 @@ import { WD_COLORS, WD_FONTS } from './whodunnitTheme';
 // value + history persist on the campaign and propagate live to every
 // team member via subscription.
 const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
-  const [suspectDraft, setSuspectDraft] = useState(campaign.primeSuspect || '');
-  const { isOpen: isCollapsed, onToggle } = useDisclosure({ defaultIsOpen: true });
-
-  useEffect(() => {
-    setSuspectDraft(campaign.primeSuspect || '');
-  }, [campaign.primeSuspect]);
+  // Blank entry field; the current suspect shows in the "Now" row below.
+  const [suspectDraft, setSuspectDraft] = useState('');
+  // Open by default on desktop (it's a sidebar). On phones it sits above the
+  // case file, so start it folded to keep the story on screen.
+  const isDesktop = useBreakpointValue({ base: false, lg: true }, { ssr: false });
+  const { isOpen: isCollapsed, onToggle } = useDisclosure({ defaultIsOpen: isDesktop !== false });
 
   const commitSuspect = () => {
     const trimmed = suspectDraft.trim();
@@ -31,6 +33,7 @@ const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
     if (trimmed !== (campaign.primeSuspect || '')) {
       onUpdatePrimeSuspect(trimmed);
     }
+    setSuspectDraft('');
   };
 
   const answers = campaign.answers || [];
@@ -46,7 +49,7 @@ const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
     suspectDraft.trim() && suspectDraft.trim() !== (campaign.primeSuspect || '');
 
   return (
-    <Box position="sticky" top={4}>
+    <Box position={{ base: "relative", lg: "sticky" }} top={{ lg: 4 }}>
       {/* Leather spine + edges as an outer wrapper */}
       <Box
         bg={WD_COLORS.deskDeep}
@@ -137,17 +140,6 @@ const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
                     Log
                   </Button>
                 </HStack>
-                {campaign.primeSuspect && (
-                  <Text
-                    fontSize="lg"
-                    color={WD_COLORS.wax}
-                    mt={2}
-                    fontFamily={WD_FONTS.hand}
-                    lineHeight="1"
-                  >
-                    Current: {campaign.primeSuspect}
-                  </Text>
-                )}
               </Box>
 
               {sortedSuspects.length > 0 && (
@@ -235,7 +227,7 @@ const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
                   <VStack align="stretch" spacing={1} maxH="400px" overflowY="auto">
                     {sortedAnswers.map((a) => {
                       const node = getNode(story, a.nodeId);
-                      const nodeIndex = node?.index ?? '—';
+                      const nodeIndex = node?.index ?? '?';
                       // Show the submitted answer with the clue's subject
                       // noun (when defined) so numeric answers read as
                       // "7 red stools" or "2500 gp — Tortugan Shield"
@@ -246,8 +238,16 @@ const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
                         ? `${a.answer} ${clue.subject}`
                         : a.answer;
                       return (
-                        <HStack key={a.id} justify="space-between" fontSize="xs">
+                        <HStack
+                          key={a.id}
+                          justify="space-between"
+                          fontSize="xs"
+                          opacity={a.correct ? 1 : 0.6}
+                        >
                           <HStack spacing={2} minW="0" flex="1">
+                            <Box w="12px" flexShrink={0} color={WD_COLORS.fountain}>
+                              {a.correct && <CheckIcon boxSize="10px" />}
+                            </Box>
                             <Box
                               bg={WD_COLORS.ink}
                               color={WD_COLORS.paper}
@@ -262,10 +262,11 @@ const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
                               {a.clueId}
                             </Box>
                             <Text
-                              color={WD_COLORS.ink}
+                              color={a.correct ? WD_COLORS.ink : WD_COLORS.inkFaded}
                               fontFamily={WD_FONTS.typewriter}
+                              textDecoration={a.correct ? 'none' : 'line-through'}
                               isTruncated
-                              title={display}
+                              title={a.correct ? display : `${display} (not it)`}
                             >
                               {display}
                             </Text>
@@ -276,7 +277,7 @@ const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
                             color={WD_COLORS.inkPencil}
                             flexShrink={0}
                           >
-                            #{nodeIndex}
+                            Ch. {nodeIndex}
                           </Text>
                         </HStack>
                       );

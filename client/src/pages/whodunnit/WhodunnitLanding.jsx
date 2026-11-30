@@ -19,6 +19,7 @@ import { useAuth } from '../../providers/AuthProvider';
 import { isWhodunnitEnabled } from '../../config/featureFlags';
 import usePageTitle from '../../hooks/usePageTitle';
 import WhodunnitDesk from '../../organisms/whodunnit/WhodunnitDesk';
+import CaseRules from '../../organisms/whodunnit/CaseRules';
 import {
   WD_COLORS,
   WD_FONTS,
@@ -179,6 +180,9 @@ const WhodunnitLanding = () => {
             </Center>
           ) : (
             <>
+              {/* Expanded for first-timers, collapsed once you have a case on file. */}
+              <CaseRules defaultOpen={campaigns.length === 0} />
+
               {active.length > 0 && (
                 <Box>
                   <Text

@@ -6,9 +6,11 @@ const { pubsub } = require('../pubsub');
 const {
   getClue,
   getNode,
+  getStory,
   isAnswerCorrect,
   sanitizeStoryForClient,
 } = require('../../utils/whodunnit/story');
+const { isGuildMember } = require('../../utils/discordGuildMembership');
 
 const getModels = () => require('../../db/models');
 
@@ -47,6 +49,26 @@ function emitCampaignUpdate(campaignId) {
   pubsub.publish(`WHODUNNIT_CAMPAIGN_${campaignId}`, {
     whodunnitCampaignUpdated: campaignId,
   });
+}
+
+// ── Presence ──────────────────────────────────────────────────────
+// Presence is fire-and-forget: we verify the caller is on the team, then
+// publish. No state is kept server-side (works across dynos via Redis
+// pubsub). Membership checks are cached briefly since heartbeats are
+// frequent.
+const MEMBERSHIP_TTL_MS = 5 * 60 * 1000;
+const membershipCache = new Map(); // `${campaignId}:${userId}` -> expiresAt
+
+async function requireTeamMemberCached(campaignId, userId) {
+  const key = `${campaignId}:${userId}`;
+  const exp = membershipCache.get(key);
+  if (exp && exp > Date.now()) return;
+  await requireTeamMember(campaignId, userId);
+  membershipCache.set(key, Date.now() + MEMBERSHIP_TTL_MS);
+  if (membershipCache.size > 5000) {
+    const now = Date.now();
+    for (const [k, v] of membershipCache) if (v <= now) membershipCache.delete(k);
+  }
 }
 
 // ── Discord ID lookup ─────────────────────────────────────────────
@@ -111,6 +133,15 @@ const Query = {
   async whodunnitStory(_, __, context) {
     requireUser(context);
     return sanitizeStoryForClient();
+  },
+
+  // Admin-only: full story tree with every clue's answer / accept list /
+  // hint intact. Powers the site admin answer-key page so refs can help
+  // players stuck on a puzzle. Never exposed to non-admins.
+  async whodunnitAnswerKey(_, __, context) {
+    const user = requireUser(context);
+    if (!user.admin) throw new ForbiddenError('Admin only');
+    return getStory();
   },
 };
 
@@ -312,6 +343,21 @@ const Mutation = {
     return campaign;
   },
 
+  async whodunnitPresence(_, { campaignId, clueId = null, typing = false, leaving = false }, context) {
+    const user = requireUser(context);
+    await requireTeamMemberCached(campaignId, user.id);
+    pubsub.publish(`WHODUNNIT_PRESENCE_${campaignId}`, {
+      whodunnitPresenceUpdated: {
+        campaignId,
+        userId: String(user.id),
+        clueId: clueId ? String(clueId).slice(0, 32) : null,
+        typing: Boolean(typing) && !leaving,
+        leaving: Boolean(leaving),
+      },
+    });
+    return true;
+  },
+
   async updateWhodunnitPrimeSuspect(_, { campaignId, suspect }, context) {
     const user = requireUser(context);
     const campaign = await getCampaignOrThrow(campaignId);
@@ -340,11 +386,14 @@ const Mutation = {
 // ── Subscription ──────────────────────────────────────────────────
 const Subscription = {
   whodunnitCampaignUpdated: {
-    subscribe: (_, { campaignId }) => pubsub.asyncIterator(`WHODUNNIT_CAMPAIGN_${campaignId}`),
+    subscribe: (_, { campaignId }) => pubsub.asyncIterableIterator(`WHODUNNIT_CAMPAIGN_${campaignId}`),
     resolve: async (_payload, { campaignId }) => {
       const { WhodunnitCampaign } = getModels();
       return WhodunnitCampaign.findByPk(campaignId);
     },
+  },
+  whodunnitPresenceUpdated: {
+    subscribe: (_, { campaignId }) => pubsub.asyncIterableIterator(`WHODUNNIT_PRESENCE_${campaignId}`),
   },
 };
 
@@ -391,6 +440,16 @@ const WhodunnitTeamMember = {
   user: async (m) => {
     const { User } = getModels();
     return User.findByPk(m.userId);
+  },
+  // Admin-only guild membership check (e.g. "is this player in Eternal
+  // Gems?"). Non-admins always get null so this can't be used to probe
+  // other people's Discord servers.
+  inGuild: async (m, { guildId }, context) => {
+    if (!context?.user?.admin) return null;
+    const { User } = getModels();
+    const u = await User.findByPk(m.userId, { attributes: ['discordUserId'] });
+    if (!u?.discordUserId) return null;
+    return isGuildMember(guildId, u.discordUserId);
   },
 };
 

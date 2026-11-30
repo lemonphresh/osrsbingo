@@ -38,6 +38,9 @@ const DiscordMemberInput = ({
   conflictTeam = null,
   isDuplicateInForm = false,
   resolvedUser = null,
+  // Override the idle tip under the search box. Pass null to hide it.
+  tip = "Tip: Discord ID is most reliable (works even if user hasn't linked their account)",
+  autoFocus = false,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -374,6 +377,7 @@ const DiscordMemberInput = ({
             </InputLeftElement>
             <Input
               placeholder="Search name, RSN, or Discord ID..."
+              autoFocus={autoFocus}
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               bg={c.inputBg}
@@ -399,11 +403,11 @@ const DiscordMemberInput = ({
             )}
           </InputGroup>
 
-          {!searchQuery && (
+          {!searchQuery && tip && (
             <HStack mt={1} spacing={1}>
               <Icon as={FaDiscord} boxSize={3} color={c.subtext} />
               <Text fontSize={c.fontSize ?? 'xs'} fontFamily={c.fontFamily} color={c.subtext}>
-                Tip: Discord ID is most reliable (works even if user hasn't linked their account)
+                {tip}
               </Text>
             </HStack>
           )}

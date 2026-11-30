@@ -112,6 +112,9 @@ const WhodunnitSummaryPage = () => {
         icon={FaStar}
         sealLabel="SOLVED"
         storageKey={`summary-${campaignId}`}
+        addressee={campaign.agencyName !== 'Untitled Case' ? campaign.agencyName : undefined}
+        letterKicker="Case closed"
+        letterTitle="The Casebook Report"
       />
       <CampaignHeader campaign={campaign} subtitle="Case closed" />
       <Box maxW="760px" mx="auto" px={5} py={8}>

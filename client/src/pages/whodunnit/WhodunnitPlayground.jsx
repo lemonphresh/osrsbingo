@@ -127,7 +127,7 @@ const WhodunnitPlayground = () => {
           sealLabel="DEMO"
         />
       )}
-      <CampaignHeader campaign={DUMMY_CAMPAIGN} subtitle="Style playground — admin only" />
+      <CampaignHeader campaign={DUMMY_CAMPAIGN} subtitle="Style playground · admin only" />
       <Box maxW="1200px" mx="auto" px={5} py={8}>
         <VStack align="stretch" spacing={10}>
 
@@ -211,7 +211,7 @@ const WhodunnitPlayground = () => {
                   A Gielinor Whodunnit
                 </Text>
                 <Text fontFamily={WD_FONTS.typewriter} fontSize="10px" color={WD_COLORS.brass}>
-                  heading — Georgia italic
+                  heading: Georgia italic
                 </Text>
               </Box>
               <Box>
@@ -219,15 +219,15 @@ const WhodunnitPlayground = () => {
                   The typewriter font handles interface copy, buttons, and case notes.
                 </Text>
                 <Text fontFamily={WD_FONTS.typewriter} fontSize="10px" color={WD_COLORS.brass}>
-                  typewriter — Special Elite
+                  typewriter: Special Elite
                 </Text>
               </Box>
               <Box>
                 <Text fontFamily={WD_FONTS.hand} fontSize="2xl" color={WD_COLORS.paper} lineHeight="1">
-                  scribbled in the margin — Lemon has a hunch about the monkey
+                  scribbled in the margin. Lemon has a hunch about the monkey
                 </Text>
                 <Text fontFamily={WD_FONTS.typewriter} fontSize="10px" color={WD_COLORS.brass}>
-                  hand — Caveat
+                  hand: Caveat
                 </Text>
               </Box>
             </VStack>
@@ -235,7 +235,7 @@ const WhodunnitPlayground = () => {
 
           <Divider borderColor="rgba(0,0,0,0.3)" />
 
-          <Section title="Paper card — with deterministic tilt">
+          <Section title="Paper card, with deterministic tilt">
             <SimpleGrid columns={{ base: 1, md: 3 }} spacing={5}>
               {['case-a', 'case-b', 'case-c'].map((key) => (
                 <Box

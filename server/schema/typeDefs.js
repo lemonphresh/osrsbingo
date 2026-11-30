@@ -1172,6 +1172,9 @@ const typeDefs = gql`
     allWhodunnitCampaigns: [WhodunnitCampaign!]!
     # Sanitized story tree (no answers/accepts/hints). Requires auth.
     whodunnitStory: WhodunnitStory!
+    # Full story tree WITH every answer/accept/hint intact. Admin only —
+    # used by the site admin answer-key page.
+    whodunnitAnswerKey: WhodunnitStory!
   }
 
   # ============================================================
@@ -1608,6 +1611,9 @@ const typeDefs = gql`
     chooseWhodunnitBranch(campaignId: ID!, choiceKey: String!, path: String!): WhodunnitCampaign!
     updateWhodunnitAgencyName(campaignId: ID!, agencyName: String!): WhodunnitCampaign!
     updateWhodunnitPrimeSuspect(campaignId: ID!, suspect: String!): WhodunnitCampaign!
+    # Ephemeral presence ping (heartbeat / typing / leaving). Not stored;
+    # fanned out to teammates via whodunnitPresenceUpdated.
+    whodunnitPresence(campaignId: ID!, clueId: String, typing: Boolean, leaving: Boolean): Boolean!
   }
 
   # ============================================================
@@ -2384,6 +2390,10 @@ const typeDefs = gql`
     isCreator: Boolean!
     joinedAt: DateTime
     user: User
+    # Site admins only (null for everyone else). Whether this member's linked
+    # Discord account is in the given guild, checked via the bot. null also
+    # means "can't tell" (no Discord linked, bot not in guild, API error).
+    inGuild(guildId: String!): Boolean
   }
 
   type WhodunnitNodeProgress {
@@ -2426,6 +2436,16 @@ const typeDefs = gql`
     # Node map is served as JSON so we don't have to duplicate the entire
     # story schema in GraphQL. Consumers should treat this as read-only.
     nodes: JSON!
+  }
+
+  # One presence ping from a teammate. Clients keep their own short-lived
+  # view of who's here / typing; the server holds no presence state.
+  type WhodunnitPresence {
+    campaignId: ID!
+    userId: ID!
+    clueId: String
+    typing: Boolean!
+    leaving: Boolean!
   }
 
   type WhodunnitSuspectHistory {
@@ -2493,6 +2513,7 @@ const typeDefs = gql`
 
     # --- A Gielinor Whodunnit ---
     whodunnitCampaignUpdated(campaignId: ID!): WhodunnitCampaign!
+    whodunnitPresenceUpdated(campaignId: ID!): WhodunnitPresence!
   }
 `;
 

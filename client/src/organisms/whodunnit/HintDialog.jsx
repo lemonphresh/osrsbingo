@@ -47,7 +47,7 @@ const HintDialog = ({ isOpen, onCancel, onConfirm }) => {
               textTransform="uppercase"
               fontWeight="bold"
             >
-              Case File — Hint Request
+              Case File · Hint Request
             </Text>
           </Box>
 

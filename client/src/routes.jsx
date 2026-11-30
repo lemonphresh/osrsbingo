@@ -53,14 +53,12 @@ const GroupDashboardCompetitionsPage = lazy(() => import('./pages/groupDashboard
 const GroupDashboardActivityPage = lazy(() => import('./pages/groupDashboard/GroupDashboardActivityPage'));
 const GroupDashboardWidgetPage = lazy(() => import('./pages/groupDashboard/GroupDashboardWidgetPage'));
 const WallOfShame = lazy(() => import('./pages/WallOfShame'));
-const RainbowBingoBoardPage = lazy(() => import('./pages/rainbow/RainbowBingoBoardPage'));
-const RainbowTeamBoardPage = lazy(() => import('./pages/rainbow/RainbowTeamBoardPage'));
-const RainbowRefsPage = lazy(() => import('./pages/rainbow/RainbowRefsPage'));
-const RainbowAdminPage = lazy(() => import('./pages/rainbow/RainbowAdminPage'));
-const SpoopyEventPage = lazy(() => import('./pages/spoopy/SpoopyEventPage'));
-const SpoopyRefsPage = lazy(() => import('./pages/spoopy/SpoopyRefsPage'));
-const SpoopyAdminPage = lazy(() => import('./pages/spoopy/SpoopyAdminPage'));
-const SpoopyPlaygroundPage = lazy(() => import('./pages/spoopy/SpoopyPlaygroundPage'));
+// Rainbow Bingo (Eternal Gems, June 2026) is retired: routes intentionally
+// not registered, so /eg-rainbow* falls through to the 404 page and the page
+// code is left out of the bundle. Source stays in pages/rainbow for reference.
+// Spoopy (Halloween 2026) is retired: its routes are intentionally not
+// registered, so /spoopy-event* falls through to the 404 page and the page
+// code is left out of the bundle. Source stays in pages/spoopy for reference.
 const EternalGemsPage = lazy(() => import('./pages/EternalGemsPage'));
 const BattleshipDashboard = lazy(() => import('./pages/battleship/BattleshipDashboard'));
 const BattleshipEventPage = lazy(() => import('./pages/battleship/BattleshipEventPage'));
@@ -75,6 +73,7 @@ const WhodunnitCreatePage = lazy(() => import('./pages/whodunnit/WhodunnitCreate
 const WhodunnitCampaignPage = lazy(() => import('./pages/whodunnit/WhodunnitCampaignPage'));
 const WhodunnitSummaryPage = lazy(() => import('./pages/whodunnit/WhodunnitSummaryPage'));
 const WhodunnitAdminPage = lazy(() => import('./pages/whodunnit/WhodunnitAdminPage'));
+const WhodunnitAnswerKeyPage = lazy(() => import('./pages/whodunnit/WhodunnitAnswerKeyPage'));
 const WhodunnitPlayground = lazy(() => import('./pages/whodunnit/WhodunnitPlayground'));
 
 // loading fallback component
@@ -344,46 +343,6 @@ const routes = [
         errorElement: <ErrorPage />,
       },
       {
-        path: '/eg-rainbow',
-        element: withSuspense(RainbowBingoBoardPage),
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: '/eg-rainbow/team/:token',
-        element: withSuspense(RainbowTeamBoardPage),
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: '/eg-rainbow/refs',
-        element: withSuspense(RainbowRefsPage),
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: '/eg-rainbow/admin',
-        element: withSuspense(RainbowAdminPage),
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: '/spoopy-event',
-        element: withSuspense(SpoopyEventPage),
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: '/spoopy-event/refs',
-        element: withSuspense(SpoopyRefsPage),
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: '/spoopy-event/admin',
-        element: withSuspense(SpoopyAdminPage),
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: '/spoopy-event/playground',
-        element: withSuspense(SpoopyPlaygroundPage),
-        errorElement: <ErrorPage />,
-      },
-      {
         path: '/eternal-gems',
         element: withSuspense(EternalGemsPage),
         errorElement: <ErrorPage />,
@@ -445,12 +404,29 @@ const routes = [
       },
       {
         path: '/whodunnit/admin',
-        element: withFeatureFlag(FEATURE_FLAG_KEYS.WHODUNNIT, WhodunnitAdminPage),
+        element: (
+          <FeatureFlagRoute flagKey={FEATURE_FLAG_KEYS.WHODUNNIT}>
+            <SiteAdminRoute>{withSuspense(WhodunnitAdminPage)}</SiteAdminRoute>
+          </FeatureFlagRoute>
+        ),
+        errorElement: <ErrorPage />,
+      },
+      {
+        path: '/whodunnit/answer-key',
+        element: (
+          <FeatureFlagRoute flagKey={FEATURE_FLAG_KEYS.WHODUNNIT}>
+            <SiteAdminRoute>{withSuspense(WhodunnitAnswerKeyPage)}</SiteAdminRoute>
+          </FeatureFlagRoute>
+        ),
         errorElement: <ErrorPage />,
       },
       {
         path: '/whodunnit/playground',
-        element: withFeatureFlag(FEATURE_FLAG_KEYS.WHODUNNIT, WhodunnitPlayground),
+        element: (
+          <FeatureFlagRoute flagKey={FEATURE_FLAG_KEYS.WHODUNNIT}>
+            <SiteAdminRoute>{withSuspense(WhodunnitPlayground)}</SiteAdminRoute>
+          </FeatureFlagRoute>
+        ),
         errorElement: <ErrorPage />,
       },
       {
