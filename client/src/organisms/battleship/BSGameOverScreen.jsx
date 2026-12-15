@@ -21,6 +21,7 @@ import {
   subscribeBSSongState,
 } from '../../utils/battleship/bsAudio';
 import BSVolumeControl from '../../molecules/battleship/BSVolumeControl';
+import { trackSupportLink } from '../../utils/supportTracking';
 
 const G = '#4ade80';
 const DIM = '#3d6b4a';
@@ -557,6 +558,7 @@ export function BSGameOverScreen({ event, shotLog, colorblindMode = false }) {
               <Button
                 as={RouterLink}
                 to="/support"
+                onClick={() => trackSupportLink('battleship-gameover')}
                 size="sm"
                 variant="outline"
                 borderColor={AMBER}

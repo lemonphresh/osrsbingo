@@ -20,6 +20,7 @@ module.exports = {
           password: hashedPassword,
           rsn,
           permissions,
+          lastLoginAt: new Date(),
         });
 
         const token = jwt.sign(
@@ -137,6 +138,10 @@ module.exports = {
           { userId: user.id, admin: user.admin, discordUserId: user.discordUserId ?? null },
           context.jwtSecret,
           { expiresIn: '14d' }
+        );
+
+        await user.update({ lastLoginAt: new Date() }).catch((err) =>
+          logger.warn({ err: err.message }, 'failed to record lastLoginAt')
         );
 
         return { user, token };

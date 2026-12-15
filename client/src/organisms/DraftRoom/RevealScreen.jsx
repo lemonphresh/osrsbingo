@@ -6,6 +6,7 @@ import DraftBoard from './DraftBoard';
 import { useToastContext } from '../../providers/ToastProvider';
 import { keyframes } from '@emotion/react';
 import { HUD, HUD_FONT_DISPLAY, HUD_FONT_MONO } from '../../atoms/hudTheme';
+import SupportNudge from '../../molecules/SupportNudge';
 
 const flashAnimation = keyframes`
   0%   { background-color: transparent; box-shadow: 0 0 0 rgba(0, 217, 255, 0); }
@@ -150,6 +151,15 @@ export default function RevealScreen({ room, userRole }) {
           </VStack>
         </Box>
       )}
+      <SupportNudge
+        placement="draft-complete"
+        message="Draft done! This site is built and run by one person, ad-free."
+        accent={HUD.amber}
+        textColor={HUD.textSecondary}
+        borderColor={HUD.border}
+        bg={HUD.bgSurface}
+        borderRadius="2px"
+      />
     </VStack>
   );
 }

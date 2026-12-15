@@ -43,6 +43,9 @@ import HolidayEmojiFall, {
   HOLIDAY_PREF_EVENT,
   isHolidayActive,
 } from '../atoms/HolidayEmojiFall';
+import { trackSupportLink } from '../utils/supportTracking';
+import SupportMeter from './SupportMeter';
+import RecentTipsTicker from './RecentTipsTicker';
 
 const BANNER_STORAGE_KEY = 'navbarBannerDismissed';
 const JUNE_BANNER_KEY = 'navbarJuneBannerDismissed';
@@ -259,7 +262,7 @@ const NavBar = () => {
             </HStack>
             <Flex gap={3} flexShrink={0} align="center" w={['100%', 'auto']}>
               <PleaseEffect>
-                <Link to="/support">
+                <Link to="/support" onClick={() => trackSupportLink('banner-pride')}>
                   <Flex
                     as="span"
                     align="center"
@@ -475,6 +478,8 @@ const NavBar = () => {
                     <strong>Battleship</strong> is coming soon... Big two-team OSRS competition ⚓
                   </Text>
                 )}
+                <SupportMeter skip={!showDefaultBanner} />
+                <RecentTipsTicker skip={!showDefaultBanner} />
               </VStack>
             </HStack>
             <Flex
@@ -486,7 +491,7 @@ const NavBar = () => {
               w={['100%', 'auto']}
             >
               <PleaseEffect>
-                <Link to="/support">
+                <Link to="/support" onClick={() => trackSupportLink('banner-support')}>
                   <Flex
                     as="span"
                     align="center"
@@ -866,6 +871,7 @@ const NavBar = () => {
                           {
                             section: 'Site Admin',
                             items: [
+                              { label: 'Monitoring', to: '/admin/monitoring' },
                               { label: 'Feature Flags', to: '/admin/flags' },
                               ...(isWhodunnitEnabled(user)
                                 ? [
@@ -939,7 +945,13 @@ const NavBar = () => {
                   margin="0 auto"
                 >
                   <PleaseEffect>
-                    <Link to="/support" onClick={() => setIsNavMenuOpen(false)}>
+                    <Link
+                      to="/support"
+                      onClick={() => {
+                        trackSupportLink('nav-menu');
+                        setIsNavMenuOpen(false);
+                      }}
+                    >
                       <HStack
                         justifyContent="center"
                         padding="10px 16px"

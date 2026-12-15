@@ -12,6 +12,7 @@ const {
 } = require('../../db/models');
 const { Op } = require('sequelize');
 const logger = require('../../utils/logger');
+const { recordVisit } = require('../../utils/monitoring');
 
 // Simple in-memory cache
 let statsCache = null;
@@ -132,6 +133,7 @@ const resolvers = {
         stats.visitCount = newCount;
 
         await stats.save();
+        recordVisit();
 
         return parseInt(stats.visitCount);
       } catch (error) {

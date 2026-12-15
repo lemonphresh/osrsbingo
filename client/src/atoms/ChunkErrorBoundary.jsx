@@ -1,20 +1,12 @@
 import React from 'react';
+import { isChunkError } from '../utils/chunkErrors';
+import { reportError } from '../utils/errorReporter';
 
 const RELOAD_KEY = 'chunk_error_reload_at';
 const RELOAD_COOLDOWN_MS = 30 * 1000;
 const CACHE_BUST_PARAM = '_appRefresh';
 
-export function isChunkError(error) {
-  if (!error) return false;
-  if (error.name === 'ChunkLoadError' || error.code === 'CSS_CHUNK_LOAD_FAILED') return true;
-  const msg = error.message ?? '';
-  return (
-    msg.includes('Loading chunk') ||
-    msg.includes('Loading CSS chunk') ||
-    msg.includes('dynamically imported module') ||
-    msg.includes('Failed to fetch dynamically imported module')
-  );
-}
+export { isChunkError };
 
 function recentlyRetried() {
   try {
@@ -114,11 +106,13 @@ export default class ChunkErrorBoundary extends React.Component {
     return { error };
   }
 
-  componentDidCatch(error) {
+  componentDidCatch(error, info) {
     if (isChunkError(error) && !recentlyRetried()) {
       this.setState({ refreshing: true });
       loadLatestVersion();
+      return;
     }
+    reportError(error, 'react', info?.componentStack);
   }
 
   render() {

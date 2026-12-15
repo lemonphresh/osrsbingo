@@ -52,6 +52,7 @@ import {
 } from '../utils/womCompetitionBalance';
 
 import { HUD, HUD_FONT_DISPLAY, HUD_FONT_MONO } from '../atoms/hudTheme';
+import SupportNudge from '../molecules/SupportNudge';
 import HudChip from '../atoms/HudChip';
 // Local alias so the existing JSX below can keep using <Chip mode="..."/>
 // without a sweeping rename. HudChip is identical to the Chip helper that
@@ -1735,6 +1736,16 @@ export default function TeamBalancerPage() {
               </Button>
             </HStack>
           </HStack>
+
+          <SupportNudge
+            placement="team-balancer"
+            message="Teams sorted? This site is built and run by one person, ad-free."
+            accent={HUD.amber}
+            textColor={HUD.textSecondary}
+            borderColor={HUD.border}
+            bg={HUD.bgSurface}
+            borderRadius="2px"
+          />
 
           <Text fontSize="xs" color="gray.500" px={1}>
             {unresolvedPlayers.length > 0

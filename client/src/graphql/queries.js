@@ -163,6 +163,8 @@ export const GET_USERS_PAGED = gql`
         discordUsername
         discordAvatar
         createdAt
+        lastLoginAt
+        lastSeenAt
       }
       total
     }
@@ -181,6 +183,8 @@ export const GET_USERS_BY_DISCORD_IDS = gql`
       discordUsername
       discordAvatar
       createdAt
+        lastLoginAt
+        lastSeenAt
     }
   }
 `;

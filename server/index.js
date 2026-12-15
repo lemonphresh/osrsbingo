@@ -26,7 +26,9 @@ const { ApolloServerPluginDrainHttpServer } = require('apollo-server-core');
 const { createLoaders } = require('./utils/dataLoaders');
 const itemsService = require('./utils/itemsService');
 const { startIconRepairSweep } = require('./utils/repairWikiIcon');
+const monitoring = require('./utils/monitoring');
 const discordRoutes = require('./routes/discord');
+const kofiRoutes = require('./routes/kofi');
 const { startWomSyncScheduler } = require('./utils/womSync');
 const { startGroupGoalScheduler } = require('./utils/groupDashboard/groupGoalScheduler');
 const { startTrackScapeScheduler } = require('./utils/trackScape/trackScapeScheduler');
@@ -174,6 +176,16 @@ const discordLimiter = rateLimit({
   message: { error: 'Too many requests, please slow down.' },
 });
 
+// Browser error reports. Generous enough for a crash loop on one page to get
+// through once, tight enough that nobody can flood the issues table.
+const clientErrorLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many reports' },
+});
+
 const itemsLimiter = rateLimit({
   windowMs: 60 * 1000,       // 1 minute
   max: 60,                   // 60 searches/min per IP
@@ -190,6 +202,7 @@ app.get('/', (req, res) => {
 app.use(cookieParser());
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/discord', discordRoutes);
+app.use('/api/kofi', kofiRoutes);
 app.use('/api/content-registry', contentRegistryRoutes);
 
 app.get('/discuser/:userId', discordLimiter, async (req, res) => {
@@ -426,6 +439,67 @@ app.post('/users/batch', discordLimiter, async (req, res) => {
   res.json(results);
 });
 
+// Receives browser errors from client/src/utils/errorReporter.js. Always
+// answers 204 so a failing report never causes another client error.
+app.post('/api/monitor/client-error', clientErrorLimiter, (req, res) => {
+  try {
+    const b = req.body || {};
+    let userId = null;
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (token) {
+      try {
+        userId = jwt.verify(token, SECRET).userId ?? null;
+      } catch {
+        // expired/invalid token: report anonymously
+      }
+    }
+    if (typeof b.message === 'string' && b.message) {
+      monitoring.record({
+        source: 'client',
+        name: typeof b.name === 'string' ? b.name : 'Error',
+        message: b.message,
+        stack: typeof b.stack === 'string' ? b.stack : null,
+        operation: typeof b.kind === 'string' ? b.kind : null,
+        url: typeof b.url === 'string' ? b.url : null,
+        userAgent: req.headers['user-agent'],
+        userId,
+      });
+    }
+  } catch (err) {
+    logger.warn({ err: err.message }, 'client error report failed');
+  }
+  res.status(204).end();
+});
+
+// Anonymous product events (support funnel). Admin clicks are ignored so
+// testing doesn't skew the numbers. Always 204.
+const eventLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many events' },
+});
+
+app.post('/api/monitor/event', eventLimiter, (req, res) => {
+  try {
+    const { event, source, via } = req.body || {};
+    let isAdmin = false;
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (token) {
+      try {
+        isAdmin = jwt.verify(token, SECRET).admin === true;
+      } catch {
+        // invalid/expired token: count it as anonymous
+      }
+    }
+    if (!isAdmin) monitoring.recordEvent(event, source, via);
+  } catch (err) {
+    logger.warn({ err: err.message }, 'event report failed');
+  }
+  res.status(204).end();
+});
+
 app.get('/api/items', itemsLimiter, async (req, res) => {
   const query = req.query.alpha?.trim();
 
@@ -557,6 +631,7 @@ const server = new ApolloServer({
           logger.warn({ err: err.message }, 'failed to refresh user fields from DB');
         }
         user = { id: decoded.userId, admin: freshAdmin, discordUserId: freshDiscordUserId };
+        monitoring.recordActivity(user.id);
       } catch (err) {
         logger.warn('Invalid or expired token');
       }
@@ -579,6 +654,7 @@ const server = new ApolloServer({
       },
     },
     require('apollo-server-core').ApolloServerPluginLandingPageLocalDefault(),
+    monitoring.monitoringPlugin,
     {
       requestDidStart() {
         const start = Date.now();
@@ -691,6 +767,14 @@ if (process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'staging')
 }
 app.use((err, req, res, next) => {
   logger.error({ err }, 'Unhandled error');
+  monitoring.record({
+    source: 'server',
+    name: err?.name || 'Error',
+    message: err?.message || String(err),
+    stack: err?.stack,
+    operation: `${req.method} ${req.path}`,
+    userAgent: req.headers['user-agent'],
+  });
   res.status(500).json({ error: 'Internal server error' });
 });
 
@@ -704,6 +788,7 @@ server.start().then(async () => {
   await itemsService.warmCache();
   // Background: repairs dead wiki tile icons site-wide. Not awaited.
   startIconRepairSweep();
+  monitoring.startMonitoring();
   startWomSyncScheduler();
   startGroupGoalScheduler();
   startTrackScapeScheduler();

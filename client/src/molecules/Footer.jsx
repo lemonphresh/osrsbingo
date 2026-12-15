@@ -7,6 +7,7 @@ import Discord from '../assets/discord-small.png';
 import WebCounter from './WebCounter';
 import { Link } from 'react-router-dom';
 import PleaseEffect from '../atoms/PleaseEffect';
+import { trackSupportLink } from '../utils/supportTracking';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -69,7 +70,7 @@ const Footer = () => {
           </Flex>
         </ChakraLink>
         <PleaseEffect>
-          <Link to="/support">
+          <Link to="/support" onClick={() => trackSupportLink('footer')}>
             <Button
               leftIcon={<Image alt="Gnomechild" src={Gnomechild} width="20px" height="20px" />}
               size="lg"

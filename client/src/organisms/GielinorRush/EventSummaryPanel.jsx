@@ -25,6 +25,7 @@ import { formatDisplayDateTime } from '../../utils/dateUtils';
 import SuccessImg from '../../assets/success.webp';
 import { FaCoffee, FaHeart } from 'react-icons/fa';
 import PleaseEffect from '../../atoms/PleaseEffect';
+import { trackSupportPay } from '../../utils/supportTracking';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const DIFF_LABEL = { 1: 'E', 3: 'M', 5: 'H' };
@@ -236,6 +237,7 @@ export default function EventSummaryPanel({ event, teams = [], nodes = [] }) {
             <PleaseEffect>
               <ChakraLink
                 href="https://cash.app/$lemonlikesgirls"
+                onClick={() => trackSupportPay('cashapp', 'gr-event-summary')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -256,6 +258,7 @@ export default function EventSummaryPanel({ event, teams = [], nodes = [] }) {
             <PleaseEffect>
               <ChakraLink
                 href="https://ko-fi.com/A667UUO"
+                onClick={() => trackSupportPay('kofi', 'gr-event-summary')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',

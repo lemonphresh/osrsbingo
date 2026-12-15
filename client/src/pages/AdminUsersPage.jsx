@@ -28,6 +28,7 @@ import {
 } from '../graphql/queries';
 import { DELETE_USER } from '../graphql/mutations';
 import usePageTitle from '../hooks/usePageTitle';
+import { formatDistanceToNowStrict } from 'date-fns';
 
 const PAGE_SIZE = 50;
 const FILTERS = [
@@ -69,6 +70,12 @@ function CopyButton({ value }) {
 function discordAvatarUrl(discordUserId, discordAvatar) {
   if (!discordAvatar || !discordUserId) return null;
   return `https://cdn.discordapp.com/avatars/${discordUserId}/${discordAvatar}.png`;
+}
+
+// "3h ago" style, for activity timestamps.
+function formatAgo(iso) {
+  if (!iso) return '—';
+  return formatDistanceToNowStrict(new Date(iso), { addSuffix: true });
 }
 
 function formatDate(iso) {
@@ -207,6 +214,25 @@ function UserRow({ u, onDelete, isCurrentUser }) {
         ) : (
           <Chip size="sm">Not Linked</Chip>
         )}
+      </Box>
+
+      <Box minW="110px" textAlign="right">
+        <Text color="gray.500" fontSize="xs">
+          Last login
+        </Text>
+        <Tooltip label={u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Not recorded yet'} hasArrow>
+          <Text color="gray.400" fontSize="xs">
+            {formatDate(u.lastLoginAt)}
+          </Text>
+        </Tooltip>
+        <Text color="gray.500" fontSize="xs" mt={1}>
+          Last active
+        </Text>
+        <Tooltip label={u.lastSeenAt ? new Date(u.lastSeenAt).toLocaleString() : 'Not recorded yet'} hasArrow>
+          <Text color="gray.400" fontSize="xs">
+            {formatAgo(u.lastSeenAt)}
+          </Text>
+        </Tooltip>
       </Box>
 
       <Box minW="90px" textAlign="right">

@@ -62,6 +62,16 @@ module.exports = (sequelize) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
+      // Last successful login or signup.
+      lastLoginAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      // Last authenticated request (throttled, see utils/monitoring.js).
+      lastSeenAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
       admin: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,

@@ -1,5 +1,7 @@
-import React from 'react';
-import { Link as ChakraLink, Flex, Image } from '@chakra-ui/react';
+import React, { useEffect, useRef } from 'react';
+import { Box, Link as ChakraLink, Flex, Image } from '@chakra-ui/react';
+import SupportMeter from '../molecules/SupportMeter';
+import RecentSupporters from '../molecules/RecentSupporters';
 import Selfie from '../assets/selfie.webp';
 import Section from '../atoms/Section';
 import GnomeChild from '../assets/gnomechild-small.webp';
@@ -9,6 +11,7 @@ import usePageTitle from '../hooks/usePageTitle';
 import { isChampionForgeEnabled, isBattleshipEnabled } from '../config/featureFlags';
 import PleaseEffect from '../atoms/PleaseEffect';
 import { useAuth } from '../providers/AuthProvider';
+import { trackSupportPay, trackSupportView } from '../utils/supportTracking';
 
 const SelfieCircle = ({ size = 120 }) => (
   <div
@@ -36,6 +39,14 @@ const SelfieCircle = ({ size = 120 }) => (
 
 export default function SupportPage() {
   usePageTitle('Support the Site');
+
+  // One view per visit (the ref stops StrictMode's double effect in dev).
+  const viewTracked = useRef(false);
+  useEffect(() => {
+    if (viewTracked.current) return;
+    viewTracked.current = true;
+    trackSupportView();
+  }, []);
   const { user } = useAuth();
 
   const now = new Date();
@@ -150,6 +161,7 @@ export default function SupportPage() {
               You can also{' '}
               <a
                 href="https://www.thetrevorproject.org/donate/"
+                onClick={() => trackSupportPay('trevor')}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: '#4dd9ac', textDecoration: 'underline' }}
@@ -172,6 +184,7 @@ export default function SupportPage() {
           <PleaseEffect>
             <ChakraLink
               href="https://cash.app/$lemonlikesgirls"
+              onClick={() => trackSupportPay('cashapp')}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -192,6 +205,7 @@ export default function SupportPage() {
           <PleaseEffect>
             <ChakraLink
               href="https://ko-fi.com/A667UUO"
+              onClick={() => trackSupportPay('kofi')}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -211,6 +225,10 @@ export default function SupportPage() {
             </ChakraLink>
           </PleaseEffect>
         </div>
+        <Box w="100%" maxW="420px" mt={8} mx="auto">
+          <SupportMeter />
+        </Box>
+        <RecentSupporters />
         {/* Sign off */}
         <p style={{ marginTop: 48, fontSize: 14, color: 'rgba(255,255,255,0.5)' }}>
           Thanks for reading this far. Love you. Fuck ICE. 🫶 <br /> If you really like reading,

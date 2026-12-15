@@ -64,6 +64,7 @@ import {
   HOLIDAYS,
   isHolidayActive,
 } from '../atoms/HolidayEmojiFall';
+import { trackSupportLink } from '../utils/supportTracking';
 
 const BuildStripe = ({ to, accent, title, description }) => (
   <Box
@@ -537,7 +538,7 @@ const UserDetails = () => {
             </Text>
           </VStack>
           <PleaseEffect>
-            <Link to="/support">
+            <Link to="/support" onClick={() => trackSupportLink('profile')}>
               <HStack
                 as="span"
                 spacing={2}

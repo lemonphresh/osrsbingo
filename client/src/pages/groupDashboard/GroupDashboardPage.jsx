@@ -30,6 +30,7 @@ import GroupDashboardHeader from '../../organisms/GroupDashboard/GroupDashboardH
 import GroupGoalCard from '../../organisms/GroupDashboard/GroupGoalCard';
 import usePageTitle from '../../hooks/usePageTitle';
 import PleaseEffect from '../../atoms/PleaseEffect';
+import { trackSupportLink } from '../../utils/supportTracking';
 
 const SYNC_TTL_MS = 60 * 60 * 1000; // 1 hour — must match server
 
@@ -811,6 +812,7 @@ export default function GroupDashboardPage() {
               <PleaseEffect direction="down">
                 <Link
                   to="/support"
+                  onClick={() => trackSupportLink('group-dashboard')}
                   style={{
                     color: '#b794f4',
                     fontWeight: '600',
