@@ -22,6 +22,11 @@ module.exports = (sequelize) => {
         allowNull: false,
         defaultValue: 0,
       },
+      // Last weekly wiki icon repair sweep (utils/repairWikiIcon.js).
+      lastIconSweepAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
     },
     {
       sequelize,

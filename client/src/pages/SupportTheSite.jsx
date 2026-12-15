@@ -6,11 +6,7 @@ import GnomeChild from '../assets/gnomechild-small.webp';
 import { FaCoffee, FaHeart } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import usePageTitle from '../hooks/usePageTitle';
-import {
-  isGielinorRushEnabled,
-  isChampionForgeEnabled,
-  isBattleshipEnabled,
-} from '../config/featureFlags';
+import { isChampionForgeEnabled, isBattleshipEnabled } from '../config/featureFlags';
 import PleaseEffect from '../atoms/PleaseEffect';
 import { useAuth } from '../providers/AuthProvider';
 
@@ -95,20 +91,13 @@ export default function SupportPage() {
 
           <ul style={{ margin: '16px 0', paddingLeft: 20 }}>
             <li style={{ marginBottom: 8 }}>
-              Heroku hosting, about <strong>$50/mo</strong>
+              Heroku hosting, about <strong>$60/mo</strong>
             </li>
             <li style={{ marginBottom: 8 }}>
-              Database (PostgreSQL), about <strong>$25/mo</strong>{' '}
-              {(isGielinorRushEnabled(user) ||
-                isChampionForgeEnabled(user) ||
-                isBattleshipEnabled(user)) && (
-                <span style={{ color: '#F4D35E', fontSize: 13 }}>
-                  (climbing steadily as more event types come online)
-                </span>
-              )}
+              Database (PostgreSQL), about <strong>$15/mo</strong>
             </li>
             <li>
-              Domain and assorted bits, about <strong>$15/mo</strong>
+              Cloudflare (domain and assorted bits), about <strong>$15/mo</strong>
             </li>
           </ul>
 

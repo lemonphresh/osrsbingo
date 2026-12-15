@@ -1213,6 +1213,9 @@ const typeDefs = gql`
     # --- Bingo Tiles ---
     createBingoTile(board: ID!, name: String!, value: Int!, icon: String): BingoTile
     editBingoTile(id: ID!, input: UpdateBingoTileInput!): BingoTile
+    # Re-resolves a dead OSRS wiki icon. Open to any viewer: it only ever swaps
+    # a 404ing wiki URL for the same image's current wiki URL.
+    repairBingoTileIcon(id: ID!): BingoTile
 
     # --- Board Editors ---
     updateBoardEditors(boardId: ID!, editorIds: [ID!]!): BingoBoard!

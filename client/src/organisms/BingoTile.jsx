@@ -4,8 +4,26 @@ import { CheckCircleIcon, CheckIcon, EditIcon } from '@chakra-ui/icons';
 import BingoTileDetails from './BingoTileDetails';
 import useBingoTileTheme from '../hooks/useBingoTileTheme';
 import { MdLaunch } from 'react-icons/md';
+import { useMutation } from '@apollo/client';
+import { REPAIR_TILE_ICON } from '../graphql/mutations';
 
-const BingoTile = ({ completedPatterns, cursor, isEditor, tile, themeName }) => {
+const PLACEHOLDER_ICON =
+  'https://oldschool.runescape.wiki/images/thumb/Achievement_Diaries.png/1200px-Achievement_Diaries.png?f3803';
+
+// "tileId|url" pairs we've already asked the server to repair this session,
+// so a still-broken icon doesn't retry on every re-render.
+const repairAttempted = new Set();
+
+const isWikiImage = (url) => {
+  try {
+    const u = new URL(url);
+    return u.hostname === 'oldschool.runescape.wiki' && u.pathname.startsWith('/images/');
+  } catch {
+    return false;
+  }
+};
+
+const BingoTile = ({ completedPatterns, cursor, isEditor, tile, themeName, tileNumber }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const size = ['48px', '64px', '96px', '120px'];
   const { icon, isComplete, name, value, progress, progressMax } = tile;
@@ -16,6 +34,24 @@ const BingoTile = ({ completedPatterns, cursor, isEditor, tile, themeName }) => 
     completedPatterns.some((group) => group.tiles.includes(tile.id))
   );
   const [isHovered, setIsHovered] = useState(false);
+  const [iconBroken, setIconBroken] = useState(false);
+  const [repairIcon] = useMutation(REPAIR_TILE_ICON);
+
+  // A new icon URL (edit, reset, or a successful repair) gets a fresh chance.
+  useEffect(() => {
+    setIconBroken(false);
+  }, [icon]);
+
+  // When a wiki icon fails to load, ask the server to find where the image
+  // lives now. On success Apollo updates tile.icon from the response, which
+  // re-renders with the new URL. Otherwise we fall back to the placeholder.
+  const handleIconError = () => {
+    setIconBroken(true);
+    const key = `${tile.id}|${icon}`;
+    if (!isWikiImage(icon) || repairAttempted.has(key)) return;
+    repairAttempted.add(key);
+    repairIcon({ variables: { id: tile.id } }).catch(() => {});
+  };
 
   const {
     hoverBackgroundColor,
@@ -74,16 +110,19 @@ const BingoTile = ({ completedPatterns, cursor, isEditor, tile, themeName }) => 
         tabIndex={0}
       >
         <>
-          {icon ? (
-            <Image aria-hidden maxHeight="30px" maxWidth="30px" src={icon} loading="lazy" />
+          {icon && !iconBroken ? (
+            <Image
+              aria-hidden
+              maxHeight="30px"
+              maxWidth="30px"
+              src={icon}
+              loading="lazy"
+              onError={handleIconError}
+            />
           ) : isComplete ? (
             <CheckCircleIcon boxSize="30px" color="rgba(0,0,0,0.3)" />
           ) : (
-            <Image
-              height="32px"
-              src="https://oldschool.runescape.wiki/images/thumb/Achievement_Diaries.png/1200px-Achievement_Diaries.png?f3803"
-              width="32px"
-            />
+            <Image height="32px" src={PLACEHOLDER_ICON} width="32px" />
           )}
           <Text
             display={['none', 'none', '-webkit-box']}
@@ -180,7 +219,13 @@ const BingoTile = ({ completedPatterns, cursor, isEditor, tile, themeName }) => 
           </Box>
         )}
       </Flex>
-      <BingoTileDetails isEditor={isEditor} isOpen={isOpen} onClose={onClose} tile={tile} />
+      <BingoTileDetails
+        isEditor={isEditor}
+        isOpen={isOpen}
+        onClose={onClose}
+        tile={tile}
+        tileNumber={tileNumber}
+      />
     </>
   );
 };

@@ -21,6 +21,7 @@ const BingoBoard = ({
             tile={tile}
             rowIndex={rowIndex}
             colIndex={colIndex}
+            tileNumber={rowIndex * row.length + colIndex + 1}
             onTileSwap={onTileSwap}
             completedPatterns={completedPatterns}
             isEditor={isEditor}

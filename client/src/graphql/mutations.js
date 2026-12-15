@@ -340,6 +340,15 @@ export const UPDATE_TILE = gql`
   }
 `;
 
+export const REPAIR_TILE_ICON = gql`
+  mutation RepairBingoTileIcon($id: ID!) {
+    repairBingoTileIcon(id: $id) {
+      id
+      icon
+    }
+  }
+`;
+
 // ============================================================
 // BOARD EDITORS & INVITATIONS
 // ============================================================

@@ -25,6 +25,7 @@ const helmet = require('helmet');
 const { ApolloServerPluginDrainHttpServer } = require('apollo-server-core');
 const { createLoaders } = require('./utils/dataLoaders');
 const itemsService = require('./utils/itemsService');
+const { startIconRepairSweep } = require('./utils/repairWikiIcon');
 const discordRoutes = require('./routes/discord');
 const { startWomSyncScheduler } = require('./utils/womSync');
 const { startGroupGoalScheduler } = require('./utils/groupDashboard/groupGoalScheduler');
@@ -701,6 +702,8 @@ server.start().then(async () => {
   server.applyMiddleware({ app, path: '/graphql', cors: false });
 
   await itemsService.warmCache();
+  // Background: repairs dead wiki tile icons site-wide. Not awaited.
+  startIconRepairSweep();
   startWomSyncScheduler();
   startGroupGoalScheduler();
   startTrackScapeScheduler();

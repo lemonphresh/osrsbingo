@@ -4,6 +4,7 @@ const sequelize = require('../../db/db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const logger = require('../../utils/logger');
+const { findReplacementIcon } = require('../../utils/repairWikiIcon');
 
 let popularTilesCache = { data: null, fetchedAt: null };
 const POPULAR_TILES_TTL = 10 * 60 * 1000;
@@ -67,6 +68,27 @@ module.exports = {
         logger.error('Error editing BingoTile:', error);
         throw error;
       }
+    },
+
+    // No auth check on purpose: any viewer's browser can report a broken
+    // icon. findReplacementIcon only acts on wiki URLs that really 404, and
+    // only swaps in the wiki's current URL for that image, so there's nothing
+    // to abuse. Every tile site-wide sharing the dead URL is fixed at once.
+    repairBingoTileIcon: async (_, { id }) => {
+      const tile = await BingoTile.findByPk(id);
+      if (!tile) throw new ApolloError('Tile not found', 'NOT_FOUND');
+
+      const oldUrl = tile.icon;
+      const newUrl = await findReplacementIcon(oldUrl, tile.name);
+      if (!newUrl) return tile;
+
+      try {
+        await BingoTile.update({ icon: newUrl }, { where: { icon: oldUrl } });
+      } catch (error) {
+        logger.error('Error repairing BingoTile icon:', error);
+        return tile;
+      }
+      return tile.reload();
     },
   },
 };

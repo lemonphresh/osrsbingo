@@ -25,6 +25,7 @@ const BingoTileWrapper = ({
   tile,
   rowIndex,
   colIndex,
+  tileNumber,
   onTileSwap,
   completedPatterns,
   isDropped,
@@ -92,6 +93,7 @@ const BingoTileWrapper = ({
         isEditor={isEditor}
         themeName={themeName}
         tile={tile}
+        tileNumber={tileNumber}
       />
     </Box>
   );

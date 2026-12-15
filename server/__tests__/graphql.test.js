@@ -721,6 +721,18 @@ describe('BingoTile Mutations', () => {
     `);
     expect(result.valid).toBe(true);
   });
+
+  test('REPAIR_BINGO_TILE_ICON', () => {
+    const result = validateOperation(`
+      mutation RepairBingoTileIcon($id: ID!) {
+        repairBingoTileIcon(id: $id) {
+          id
+          icon
+        }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
 });
 
 // ============================================================
