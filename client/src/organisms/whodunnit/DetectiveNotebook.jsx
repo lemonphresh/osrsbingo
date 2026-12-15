@@ -230,8 +230,10 @@ const DetectiveNotebook = ({ story, campaign, onUpdatePrimeSuspect }) => {
                       const nodeIndex = node?.index ?? '?';
                       // Show the submitted answer with the clue's subject
                       // noun (when defined) so numeric answers read as
-                      // "7 red stools" or "2500 gp — Tortugan Shield"
-                      // instead of "7" / "2500". The canonical answer is
+                      // "7 red seats" or "2500 gp" instead of "7" / "2500".
+                      // Subjects render next to wrong guesses too, so keep
+                      // them to nouns the prompt already uses (no NPC,
+                      // item, or location names). The canonical answer is
                       // server-only now, so we render what the team typed.
                       const clue = getClue(story, a.clueId);
                       const display = clue?.subject
