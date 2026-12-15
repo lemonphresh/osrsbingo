@@ -17,6 +17,7 @@ const BoardViewAll = lazy(() => import('./pages/bingo/BoardViewAll'));
 const BoardViewAllAdmin = lazy(() => import('./pages/bingo/BoardViewAllAdmin'));
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'));
 const AdminFeatureFlagsPage = lazy(() => import('./pages/AdminFeatureFlagsPage'));
+const AdminMonitoringPage = lazy(() => import('./pages/AdminMonitoringPage'));
 const BoardDetails = lazy(() => import('./pages/bingo/BoardDetails'));
 const BoardCreation = lazy(() => import('./pages/bingo/BoardCreation'));
 const EGHub = lazy(() => import('./pages/EGHub'));
@@ -158,6 +159,11 @@ const routes = [
       {
         path: '/admin/flags',
         element: siteAdminOnly(AdminFeatureFlagsPage),
+        errorElement: <ErrorPage />,
+      },
+      {
+        path: '/admin/monitoring',
+        element: siteAdminOnly(AdminMonitoringPage),
         errorElement: <ErrorPage />,
       },
       {

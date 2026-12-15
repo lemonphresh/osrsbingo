@@ -21,6 +21,9 @@ const typeDefs = gql`
     token: String
     teams: [String]
     createdAt: DateTime
+    # Site admins only (null for everyone else)
+    lastLoginAt: DateTime
+    lastSeenAt: DateTime
     editorBoards: [BingoBoard!]!
   }
 
@@ -649,6 +652,140 @@ const typeDefs = gql`
   }
 
   # ============================================================
+  # ADMIN MONITORING
+  # ============================================================
+
+  type MonitorDay {
+    day: String!
+    signups: Int!
+    boards: Int!
+    grEvents: Int!
+    cfEvents: Int!
+    bsEvents: Int!
+    draftRooms: Int!
+    groupDashboards: Int!
+    whodunnitCases: Int!
+    activeUsers: Int!
+    visits: Int!
+    clientErrors: Int!
+    serverErrors: Int!
+    slowRequests: Int!
+  }
+
+  type MonitorTotals {
+    totalUsers: Int!
+    activeToday: Int!
+    active7d: Int!
+    active30d: Int!
+    visitsToday: Int!
+    openIssues: Int!
+  }
+
+  type MonitorOverview {
+    days: [MonitorDay!]!
+    totals: MonitorTotals!
+  }
+
+  type SupportProgress {
+    "Calendar month (UTC), e.g. 2026-12"
+    month: String!
+    raised: Float!
+    goal: Float!
+    currency: String!
+    percent: Int!
+  }
+
+  type RecentTip {
+    id: ID!
+    name: String!
+    amount: Float!
+    currency: String!
+    isSubscription: Boolean!
+    receivedAt: String!
+  }
+
+  "Admin view of a Ko-fi payment (includes anonymous and hidden ones)."
+  type KofiTipAdmin {
+    id: ID!
+    publicName: String
+    amount: Float!
+    currency: String!
+    type: String!
+    isSubscription: Boolean!
+    hidden: Boolean!
+    channel: String!
+    manual: Boolean!
+    receivedAt: String!
+  }
+
+  input ManualTipInput {
+    amount: Float!
+    "ISO 4217 code, defaults to USD"
+    currency: String
+    "YYYY-MM-DD, defaults to today"
+    date: String
+    "Shown publicly in the recent-tips strip; leave empty to keep anonymous"
+    publicName: String
+    "'kofi' or 'cashapp', defaults to kofi"
+    channel: String
+  }
+
+  type SupportFunnelDay {
+    day: String!
+    visits: Int!
+    linkClicks: Int!
+    views: Int!
+    payClicks: Int!
+  }
+
+  type SupportFunnelTotals {
+    visits: Int!
+    linkClicks: Int!
+    views: Int!
+    payClicks: Int!
+  }
+
+  type SupportPlacement {
+    placement: String!
+    linkClicks: Int!
+    views: Int!
+    payClicks: Int!
+  }
+
+  type SupportPayMethod {
+    method: String!
+    clicks: Int!
+  }
+
+  type SupportFunnel {
+    days: [SupportFunnelDay!]!
+    totals: SupportFunnelTotals!
+    placements: [SupportPlacement!]!
+    payMethods: [SupportPayMethod!]!
+  }
+
+  type MonitorIssue {
+    id: ID!
+    source: String!
+    name: String
+    message: String
+    stack: String
+    operation: String
+    lastUrl: String
+    lastUserAgent: String
+    lastUserId: Int
+    lastUserName: String
+    count: Int!
+    firstSeenAt: String!
+    lastSeenAt: String!
+    resolvedAt: String
+    lastDurationMs: Int
+    maxDurationMs: Int
+    "Daily occurrence counts for the last 14 days, oldest first."
+    trend: [Int!]!
+  }
+
+  # ============================================================
   # RAINBOW BINGO
   # ============================================================
 
@@ -1076,6 +1213,16 @@ const typeDefs = gql`
     # --- Analytics ---
     getVisitCount: Int!
     getSiteStats: SiteStats!
+    # Public: monthly Ko-fi support meter for the nav banner
+    supportProgress: SupportProgress!
+    # Public: last few Ko-fi tips from supporters who chose to be public
+    recentTips: [RecentTip!]!
+    # Site admin only
+    monitorKofiTips(limit: Int): [KofiTipAdmin!]!
+    # Site admin only
+    monitorOverview(days: Int): MonitorOverview!
+    monitorIssues(source: String, status: String, limit: Int): [MonitorIssue!]!
+    monitorSupportFunnel(days: Int): SupportFunnel!
 
     # --- Blind Draft Room ---
     getDraftRoom(roomId: ID!): DraftRoom
@@ -1184,6 +1331,12 @@ const typeDefs = gql`
   type Mutation {
     # --- Analytics ---
     incrementVisit: Int!
+    # Site admin only
+    resolveMonitorIssue(id: ID!, resolved: Boolean!): MonitorIssue
+    deleteMonitorIssue(id: ID!): Boolean!
+    setKofiTipHidden(id: ID!, hidden: Boolean!): KofiTipAdmin
+    addManualTip(input: ManualTipInput!): KofiTipAdmin!
+    deleteManualTip(id: ID!): Boolean!
     incrementTeamBalance: Int!
 
     # --- User Management ---
@@ -1213,6 +1366,9 @@ const typeDefs = gql`
     # --- Bingo Tiles ---
     createBingoTile(board: ID!, name: String!, value: Int!, icon: String): BingoTile
     editBingoTile(id: ID!, input: UpdateBingoTileInput!): BingoTile
+    # Re-resolves a dead OSRS wiki icon. Open to any viewer: it only ever swaps
+    # a 404ing wiki URL for the same image's current wiki URL.
+    repairBingoTileIcon(id: ID!): BingoTile
 
     # --- Board Editors ---
     updateBoardEditors(boardId: ID!, editorIds: [ID!]!): BingoBoard!

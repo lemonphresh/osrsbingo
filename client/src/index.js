@@ -28,6 +28,8 @@ import routes from './routes';
 import theme from './theme';
 import { ToastProvider } from './providers/ToastProvider';
 import ChunkErrorBoundary from './atoms/ChunkErrorBoundary';
+import { installErrorReporter } from './utils/errorReporter';
+import { noteSession } from './utils/supportTracking';
 
 const httpUrl = process.env.REACT_APP_SERVER_URL
   ? `${process.env.REACT_APP_SERVER_URL}/graphql`
@@ -87,6 +89,9 @@ const client = new ApolloClient({
     },
   }),
 });
+
+installErrorReporter();
+noteSession();
 
 const router = createBrowserRouter(routes);
 

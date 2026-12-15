@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
   Button,
+  HStack,
+  Image,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -11,6 +13,7 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import Lemon from '../assets/lemon.png';
 
 // Site-wide maintenance heads-up. Shown to everyone (logged in or not) since
 // downtime affects all visitors. Bump the version to re-show with new copy.
@@ -55,17 +58,24 @@ const MaintenanceModal = () => {
         color="white"
         boxShadow="0 12px 40px rgba(224, 122, 95, 0.25)"
       >
-        <ModalHeader fontSize="xl" color="#f4d35e">
-          Heads up! 🛠️
+        <ModalHeader fontSize="xl" color="#f8ce35">
+          <HStack bg={'whiteAlpha.400'} borderRadius="8px" spacing={3}>
+            <Image src={Lemon} alt="" boxSize="60px" objectFit="contain" />
+            <span>Heads up! </span>
+          </HStack>
         </ModalHeader>
         <ModalCloseButton color="whiteAlpha.700" />
         <ModalBody>
           <VStack align="stretch" spacing={4} fontSize="sm" lineHeight="1.7">
             <Text>
-              Lemon is doing some maintenance that involves changing domain providers (and a few
-              other behind-the-scenes things), so the site may go down here and there.
+              Lemon is doing some maintenance between December 17th and early January that involves
+              changing domain providers (and a few other behind-the-scenes things), so the site may
+              go down here and there.
             </Text>
-            <Text>I appreciate the patience. I'll get through it as quickly as I can!</Text>
+            <Text>
+              I really appreciate the patience. I'll get through it as quickly as I can with as few
+              disruptions as possible!
+            </Text>
           </VStack>
         </ModalBody>
         <ModalFooter>

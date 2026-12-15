@@ -37,6 +37,10 @@ const fieldResolvers = {
     editorBoards: async (user, _, { loaders }) => {
       return loaders.boardsByUserId.load(user.id.toString());
     },
+    // Activity timestamps are admin-only: any logged-in user can look up
+    // other users, and when someone was last online isn't theirs to see.
+    lastLoginAt: (user, _, context) => (context?.user?.admin ? user.lastLoginAt ?? null : null),
+    lastSeenAt: (user, _, context) => (context?.user?.admin ? user.lastSeenAt ?? null : null),
   },
 
   // ============================================================

@@ -14,6 +14,7 @@ import {
 } from '../config/featureFlags';
 import PleaseEffect from '../atoms/PleaseEffect';
 import { useAuth } from '../providers/AuthProvider';
+import { trackSupportLink, trackSupportPay } from '../utils/supportTracking';
 
 const AboutPage = () => {
   usePageTitle('About');
@@ -114,6 +115,7 @@ const AboutPage = () => {
               <PleaseEffect>
                 <ChakraLink
                   href="https://ko-fi.com/A667UUO"
+                  onClick={() => trackSupportPay('kofi', 'about')}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ textDecoration: 'underline' }}
@@ -122,7 +124,11 @@ const AboutPage = () => {
                 </ChakraLink>
               </PleaseEffect>
               , or check out the full{' '}
-              <Link to="/support" style={{ textDecoration: 'underline' }}>
+              <Link
+                to="/support"
+                style={{ textDecoration: 'underline' }}
+                onClick={() => trackSupportLink('about')}
+              >
                 support page
               </Link>{' '}
               for other options. Any support keeps the lights on and is genuinely appreciated. 💛

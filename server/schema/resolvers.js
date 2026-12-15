@@ -23,6 +23,7 @@ const BSSubscriptions = require('./resolvers/BattleshipSubscriptions');
 const WhodunnitResolvers = require('./resolvers/Whodunnit');
 const fieldResolvers = require('./resolvers/FieldResolvers');
 const SiteStats = require('./resolvers/SiteStats');
+const Monitoring = require('./resolvers/Monitoring');
 const { getActiveCFEventsForUser } = require('./resolvers/championForge/cfAssociatedEvents');
 const { AuthenticationError } = require('apollo-server-express');
 const { Op } = require('sequelize');
@@ -41,6 +42,7 @@ const resolvers = {
     ...UserResolvers.Query,
     ...GielinorRushResolvers.Query,
     ...SiteStats.Query,
+    ...Monitoring.Query,
     getAssociatedEvents: async (_, __, context) => {
       if (!context.user) throw new AuthenticationError('Not authenticated');
       const userId = context.user.id;
@@ -172,6 +174,7 @@ const resolvers = {
     ...UserResolvers.Mutation,
     ...GielinorRushResolvers.Mutation,
     ...SiteStats.Mutation,
+    ...Monitoring.Mutation,
     ...DraftRoomResolvers.Mutation,
     ...CFResolvers.Mutation,
     ...GroupDashboardResolvers.Mutation,

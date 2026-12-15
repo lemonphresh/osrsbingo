@@ -1,12 +1,19 @@
 import { Link, useRouteError } from 'react-router-dom';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Flex, Heading, Image, Text, theme } from '@chakra-ui/react';
 import usePageTitle from '../hooks/usePageTitle';
+import { reportError } from '../utils/errorReporter';
 import Death from '../assets/death.png';
 
 const ErrorPage = () => {
   const error = useRouteError();
   usePageTitle('Error');
+
+  // Route render crashes land here (react-router catches them before
+  // ChunkErrorBoundary). 404s and other route responses aren't bugs.
+  useEffect(() => {
+    if (error instanceof Error) reportError(error, 'route');
+  }, [error]);
 
   return (
     <Flex alignItems="center" flex="1" flexDirection="column" justifyContent="center">

@@ -32,6 +32,7 @@ import { gql } from '@apollo/client';
 import theme from '../theme';
 import IconSearch from './IconSearch';
 import { UPDATE_TILE } from '../graphql/mutations';
+import { useToastContext } from '../providers/ToastProvider';
 
 const GET_POPULAR_TILES = gql`
   query GetPopularTiles {
@@ -172,10 +173,19 @@ const PopularTiles = ({ onSelect }) => {
   );
 };
 
-const BingoTileDetails = ({ isEditor, isOpen, onClose, tile }) => {
+const BingoTileDetails = ({ isEditor, isOpen, onClose, tile, tileNumber }) => {
   const [tileState, setTileState] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [updateTile] = useMutation(UPDATE_TILE);
+  const { showToast } = useToastContext();
+
+  // Matches the name new boards give each tile: "Tile N" by grid position
+  // (row-major, 1-indexed). Uses the tile's current slot, so a tile that was
+  // dragged elsewhere resets to the number of where it sits now.
+  const defaultName = tileNumber ? `Tile ${tileNumber}` : null;
+  const isAlreadyDefault = tileState?.name === defaultName && !tileState?.icon;
 
   useEffect(() => {
     if (tile && tileState?.id !== tile.id) {
@@ -228,6 +238,23 @@ const BingoTileDetails = ({ isEditor, isOpen, onClose, tile }) => {
       },
     });
     setTileState((s) => ({ ...s, name: popularTile.name, icon: popularTile.icon }));
+  };
+
+  // Resets only the name and icon. Value, completion, and progress are left
+  // alone so a ref can't wipe a team's progress by accident.
+  const handleReset = async () => {
+    setResetting(true);
+    try {
+      await updateTile({ variables: { id: tile.id, input: { name: defaultName, icon: null } } });
+      setTileState((s) => ({ ...s, name: defaultName, icon: null }));
+      showToast(`Tile reset to "${defaultName}"`, 'success', 3000);
+    } catch (e) {
+      console.error('Failed to reset tile:', e);
+      showToast("Couldn't reset the tile. Try again?", 'error');
+    } finally {
+      setResetting(false);
+      setConfirmingReset(false);
+    }
   };
 
   if (!tileState) return null;
@@ -332,11 +359,7 @@ const BingoTileDetails = ({ isEditor, isOpen, onClose, tile }) => {
 
             {(isEditor || (tileState.progressMax || 0) > 0) && (
               <Flex flexDirection="column" gap="6px" mt="12px">
-                <Text
-                  as="span"
-                  color={theme.colors.purple[300]}
-                  fontWeight="semibold"
-                >
+                <Text as="span" color={theme.colors.purple[300]} fontWeight="semibold">
                   Progress Tracking:
                 </Text>
                 {isEditor && (
@@ -365,8 +388,11 @@ const BingoTileDetails = ({ isEditor, isOpen, onClose, tile }) => {
                       max={tileState.progressMax}
                       value={tileState.progress || 0}
                       isReadOnly={!isEditor}
-                      onChange={(val) => { if (isEditor) setTileState((s) => ({ ...s, progress: val })); }}
-                      onChangeEnd={(val) => { if (!isEditor) return;
+                      onChange={(val) => {
+                        if (isEditor) setTileState((s) => ({ ...s, progress: val }));
+                      }}
+                      onChangeEnd={(val) => {
+                        if (!isEditor) return;
                         const input = { progress: val };
                         if (val >= tileState.progressMax) {
                           input.isComplete = true;
@@ -434,6 +460,47 @@ const BingoTileDetails = ({ isEditor, isOpen, onClose, tile }) => {
                   </AccordionPanel>
                 </AccordionItem>
               </Accordion>
+
+              {defaultName && !isAlreadyDefault && (
+                <Flex alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap">
+                  {confirmingReset ? (
+                    <>
+                      <Text m="0 auto" fontSize="sm" color="gray.300">
+                        Reset name and icon to "{defaultName}"?
+                      </Text>
+                      <Flex gap={2} m="0 auto">
+                        <Button
+                          size="xs"
+                          colorScheme="purple"
+                          onClick={handleReset}
+                          isLoading={resetting}
+                        >
+                          Reset
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          colorScheme="purple"
+                          onClick={() => setConfirmingReset(false)}
+                          isDisabled={resetting}
+                        >
+                          Cancel
+                        </Button>
+                      </Flex>
+                    </>
+                  ) : (
+                    <Button
+                      margin="0 auto"
+                      size="sm"
+                      variant="ghost"
+                      colorScheme="purple"
+                      onClick={() => setConfirmingReset(true)}
+                    >
+                      Reset tile
+                    </Button>
+                  )}
+                </Flex>
+              )}
             </Flex>
           )}
         </ModalBody>

@@ -721,6 +721,135 @@ describe('BingoTile Mutations', () => {
     `);
     expect(result.valid).toBe(true);
   });
+
+  test('REPAIR_BINGO_TILE_ICON', () => {
+    const result = validateOperation(`
+      mutation RepairBingoTileIcon($id: ID!) {
+        repairBingoTileIcon(id: $id) {
+          id
+          icon
+        }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+});
+
+// ============================================================
+// ADMIN MONITORING
+// ============================================================
+
+describe('Admin Monitoring', () => {
+  test('MONITOR_OVERVIEW', () => {
+    const result = validateOperation(`
+      query MonitorOverview($days: Int) {
+        monitorOverview(days: $days) {
+          totals { totalUsers activeToday active7d active30d visitsToday openIssues }
+          days {
+            day signups boards grEvents cfEvents bsEvents draftRooms groupDashboards
+            whodunnitCases activeUsers visits clientErrors serverErrors slowRequests
+          }
+        }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('MONITOR_ISSUES', () => {
+    const result = validateOperation(`
+      query MonitorIssues($source: String, $status: String, $limit: Int) {
+        monitorIssues(source: $source, status: $status, limit: $limit) {
+          id source name message stack operation lastUrl lastUserAgent lastUserId lastUserName
+          count firstSeenAt lastSeenAt resolvedAt lastDurationMs maxDurationMs trend
+        }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('RESOLVE_MONITOR_ISSUE', () => {
+    const result = validateOperation(`
+      mutation ResolveMonitorIssue($id: ID!, $resolved: Boolean!) {
+        resolveMonitorIssue(id: $id, resolved: $resolved) { id resolvedAt }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('SUPPORT_PROGRESS', () => {
+    const result = validateOperation(`
+      query SupportProgress {
+        supportProgress { month raised goal currency percent }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('RECENT_TIPS', () => {
+    const result = validateOperation(`
+      query RecentTips {
+        recentTips { id name amount currency isSubscription receivedAt }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('MONITOR_KOFI_TIPS + SET_KOFI_TIP_HIDDEN', () => {
+    expect(
+      validateOperation(`
+        query MonitorKofiTips($limit: Int) {
+          monitorKofiTips(limit: $limit) {
+            id publicName amount currency type isSubscription hidden receivedAt
+          }
+        }
+      `).valid
+    ).toBe(true);
+    expect(
+      validateOperation(`
+        mutation SetKofiTipHidden($id: ID!, $hidden: Boolean!) {
+          setKofiTipHidden(id: $id, hidden: $hidden) { id hidden }
+        }
+      `).valid
+    ).toBe(true);
+  });
+
+  test('ADD_MANUAL_TIP + DELETE_MANUAL_TIP', () => {
+    expect(
+      validateOperation(`
+        mutation AddManualTip($input: ManualTipInput!) {
+          addManualTip(input: $input) { id publicName amount currency channel manual receivedAt }
+        }
+      `).valid
+    ).toBe(true);
+    expect(
+      validateOperation(`
+        mutation DeleteManualTip($id: ID!) { deleteManualTip(id: $id) }
+      `).valid
+    ).toBe(true);
+  });
+
+  test('MONITOR_SUPPORT_FUNNEL', () => {
+    const result = validateOperation(`
+      query MonitorSupportFunnel($days: Int) {
+        monitorSupportFunnel(days: $days) {
+          totals { visits linkClicks views payClicks }
+          days { day visits linkClicks views payClicks }
+          placements { placement linkClicks views payClicks }
+          payMethods { method clicks }
+        }
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
+
+  test('DELETE_MONITOR_ISSUE', () => {
+    const result = validateOperation(`
+      mutation DeleteMonitorIssue($id: ID!) {
+        deleteMonitorIssue(id: $id)
+      }
+    `);
+    expect(result.valid).toBe(true);
+  });
 });
 
 // ============================================================
