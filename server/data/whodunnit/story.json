@@ -72,7 +72,7 @@
           "answer": "1",
           "accept": ["1", "1gp", "1 coin", "one"],
           "hint": "Gu'Tanoth.",
-          "subject": "gp (ogre trader's cheapest item)"
+          "subject": "gp (first item)"
         }
       ],
       "nextNodeId": "node-3"
@@ -104,7 +104,7 @@
           "answer": "13",
           "accept": ["13", "thirteen"],
           "hint": "Taverley.",
-          "subject": "sunflowers"
+          "subject": "golden flowers"
         },
         {
           "id": "3c",
@@ -194,7 +194,7 @@
           "answer": "3",
           "accept": ["3", "three", "3gp", "3 coins"],
           "hint": "Pollnivneach.",
-          "subject": "gp (kebab)"
+          "subject": "gp (meat-on-a-stick)"
         },
         {
           "id": "5b",
@@ -233,7 +233,7 @@
           "answer": "2500",
           "accept": ["2500", "2500gp", "2500 coins", "2,500"],
           "hint": "Great Conch, in the far south.",
-          "subject": "gp (Tortugan Shield)"
+          "subject": "gp (bulwark)"
         },
         {
           "id": "6b",
@@ -367,7 +367,7 @@
           "answer": "17",
           "accept": ["17", "seventeen"],
           "hint": "The unscrambled name: \"TzHaar-Ket-Zuh.\"",
-          "subject": "crates near TzHaar-Ket-Zuh"
+          "subject": "closed containers"
         }
       ],
       "nextNodeId": "node-11"
@@ -391,7 +391,7 @@
           "answer": "4",
           "accept": ["4", "four"],
           "hint": "Book of the Dead → \"Jewellery of Jubilation\" (not \"Lunch by the Lancalliums\").",
-          "subject": "Lancallium plants"
+          "subject": "flowers"
         }
       ],
       "nextNodeId": "node-12"
@@ -541,7 +541,7 @@
           "answer": "6",
           "accept": ["6", "six"],
           "hint": "The unscrambled name: \"Swensen the Navigator.\"",
-          "subject": "books on Swensen's shelf"
+          "subject": "books"
         },
         {
           "id": "15b",
@@ -581,7 +581,7 @@
           "answer": "2600",
           "accept": ["2600", "2600gp", "2600 coins", "2,600"],
           "hint": "Taverley sword shop.",
-          "subject": "gp (mithril 2h sword)"
+          "subject": "gp (two-hander)"
         },
         {
           "id": "16c",
@@ -675,7 +675,7 @@
           "answer": "80",
           "accept": ["80", "eighty", "80gp", "80 coins"],
           "hint": "Lowe's shop in Varrock.",
-          "subject": "gp (adamant arrow)"
+          "subject": "gp (greenest item)"
         },
         {
           "id": "18b",
@@ -684,7 +684,7 @@
           "answer": "140",
           "accept": ["140", "140gp", "140 coins"],
           "hint": "Pollnivneach market.",
-          "subject": "gp (empty jug pack)"
+          "subject": "gp (third item)"
         },
         {
           "id": "18c",
@@ -701,7 +701,7 @@
           "answer": "green",
           "accept": ["green"],
           "hint": "The unscrambled name: \"Narnode.\"",
-          "subject": "(Narnode's pants)"
+          "subject": "(pants)"
         },
         {
           "id": "18e",
@@ -710,7 +710,7 @@
           "answer": "2",
           "accept": ["2", "two"],
           "hint": "The unscrambled name: \"Romily.\"",
-          "subject": "knives on Romily's workstation"
+          "subject": "knives"
         }
       ],
       "nextNodeId": "node-19"
