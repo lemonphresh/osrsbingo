@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useQuery } from '@apollo/client';
 import { Navigate } from 'react-router-dom';
 import { useLoginUrl } from '../../utils/loginRedirect';
 import {
@@ -18,6 +19,9 @@ import WhodunnitDesk from '../../organisms/whodunnit/WhodunnitDesk';
 import CampaignHeader from '../../organisms/whodunnit/CampaignHeader';
 import WaxSeal from '../../organisms/whodunnit/WaxSeal';
 import EnvelopeReveal from '../../organisms/whodunnit/EnvelopeReveal';
+import CasebookReport from '../../organisms/whodunnit/CasebookReport';
+import CaseClosedCallouts from '../../organisms/whodunnit/CaseClosedCallouts';
+import { GET_WHODUNNIT_STORY } from '../../graphql/whodunnitOperations';
 import {
   WD_COLORS,
   WD_FONTS,
@@ -97,6 +101,27 @@ const DUMMY_CAMPAIGN = {
   ],
 };
 
+// A believable finished case for the final-page mockup: every chapter in
+// order with made-up timings and a few hints, plus a suspect trail.
+function buildMockFinishedCampaign(story) {
+  const nodes = Object.entries(story?.nodes || {})
+    .filter(([id, n]) => n.index != null && id !== 'intro' && !id.startsWith('choice-'))
+    .sort(([, a], [, b]) => a.index - b.index);
+  const nodeProgress = nodes.map(([id, n], i) => ({
+    id: `mock-${id}`,
+    nodeId: id,
+    // Deterministic pseudo-random 4 min to ~3.5 h per chapter.
+    durationSeconds: 240 + ((n.index * 7919) % 12000),
+    hintUsedClueIds: i % 5 === 2 ? ['mock-hint'] : [],
+  }));
+  return {
+    ...DUMMY_CAMPAIGN,
+    totalDurationSeconds: 2 * 86400 + 5 * 3600,
+    suspectHistory: [{ suspect: 'Healsha' }, { suspect: 'Lexi' }, { suspect: 'Snowflake' }],
+    nodeProgress,
+  };
+}
+
 const ENVELOPE_ICONS = {
   Tree: FaTree,
   Snowflake: FaSnowflake,
@@ -114,6 +139,11 @@ const WhodunnitPlayground = () => {
   // Bumping this key remounts EnvelopeReveal to replay the animation.
   const [envelopeKey, setEnvelopeKey] = useState(0);
   const [envelopeIcon, setEnvelopeIcon] = useState('Tree');
+  // Bumping this remounts the preview callouts after "hiding" one.
+  const [calloutsKey, setCalloutsKey] = useState(0);
+  const { data: storyData } = useQuery(GET_WHODUNNIT_STORY, { skip: !user?.admin });
+  const story = storyData?.whodunnitStory;
+  const mockCampaign = useMemo(() => buildMockFinishedCampaign(story), [story]);
 
   if (!user) return <Navigate to={loginUrl} />;
   if (!user.admin) return <Navigate to="/" />;
@@ -130,6 +160,33 @@ const WhodunnitPlayground = () => {
       <CampaignHeader campaign={DUMMY_CAMPAIGN} subtitle="Style playground · admin only" />
       <Box maxW="1200px" mx="auto" px={5} py={8}>
         <VStack align="stretch" spacing={10}>
+
+          <Section title="Final page (case closed) · mockup">
+            <Text fontFamily={WD_FONTS.typewriter} fontSize="xs" color={WD_COLORS.paperShadow} mb={4}>
+              What players see after the confession, with a made-up finished case. The callouts below
+              the report are the real components; the support line always shows here (on the live
+              page it skips first visits and stays quiet for 30 days after a dismiss).
+            </Text>
+            <Box maxW="760px" mx="auto">
+              <VStack spacing={5} align="stretch">
+                <CasebookReport story={story} campaign={mockCampaign} />
+                <CaseClosedCallouts key={calloutsKey} preview />
+                <HStack justify="center">
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    color={WD_COLORS.paperShadow}
+                    fontFamily={WD_FONTS.typewriter}
+                    onClick={() => setCalloutsKey((k) => k + 1)}
+                  >
+                    Reset preview
+                  </Button>
+                </HStack>
+              </VStack>
+            </Box>
+          </Section>
+
+          <Divider borderColor="rgba(0,0,0,0.3)" />
 
           <Section title="Envelope reveal">
             <HStack spacing={3}>

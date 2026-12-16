@@ -640,7 +640,7 @@ The team returns to Watson's Hosidius office. The rain from the first day has be
 >
 > (flipping)
 >
-> "Three coins. Tiny greenfish. Throne. Twenty-five hundred. Three chairs. Twenty coin cocktail? In this economy? Three crates. Ten hides."
+> "Three coins. Tiny fish of some description. Throne. Twenty-five hundred. Three chairs. Twenty coin cocktail? In this economy? Three crates. Ten hides."
 >
 > (flipping faster)
 >

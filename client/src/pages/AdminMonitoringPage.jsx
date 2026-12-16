@@ -415,6 +415,7 @@ const PLACEMENT_LABEL = {
   'gr-event-summary': 'GR event summary (inline)',
   'team-balancer': 'Team Balancer results',
   'draft-complete': 'Draft room finished',
+  'whodunnit-complete': 'Whodunnit finished',
   direct: 'Direct / unknown',
 };
 const METHOD_LABEL = { kofi: 'Ko-fi', cashapp: 'Cash App', trevor: 'Trevor Project' };
