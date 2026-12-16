@@ -174,9 +174,9 @@ Both paths converge at Node 9.
 
 ### Clue 5b
 
-> _"In a coastal town celebrated for its lines and nets, one shop stocks one item unlike the others — small, round, and transparent. Purchase one and find the occupant. Examine when they're home."_
+> _"In a coastal town celebrated for its lines and nets, one shop stocks one item unlike the others — small, round, and transparent. Purchase one and find the occupant. Examine them when they're home."_
 
-- **Answer**: `tiny greenfish`
+- **Answer**: `tiny greenfish` (also accepts `tiny bluefish` or `tiny spinefish`, since the fishbowl occupant varies)
 - **Hint**: Catherby.
 
 ### Clue 5c
@@ -503,7 +503,7 @@ Both paths converge at Node 17.
 
 > _"An extremely drunk local in a cold village slurs the same unintelligible word at you, twice, while trying to place the name to the face. Write it down exactly as he mumbles it. In the corner, you see Lexi muttering to herself about ghost orbs and axolotls. You wave, and get on your way. She flips you off and cackles."_
 
-- **Answer**: `Whatshyerfayshe`
+- **Answer**: `Whatshyerfashe`
 - **Hint**: Rellekka.
 
 **Advance when**: all 3 solved
@@ -648,7 +648,7 @@ The team returns to Watson's Hosidius office. The rain from the first day has be
 >
 > (flipping so fast the pages tear)
 >
-> "Sixty-five. Pick some stuff up and take it away. Seven stools. Blockage. Six books. Four necklace displays. Banana. Twenty-six hundred. Whatshyerfayshe."
+> "Sixty-five. Pick some stuff up and take it away. Seven stools. Blockage. Six books. Four necklace displays. Banana. Twenty-six hundred. Whatshyerfashe."
 >
 > (voice rising)
 >

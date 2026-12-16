@@ -201,7 +201,14 @@
           "label": "Clue 5b",
           "prompt": "In a coastal town celebrated for its lines and nets, one shop stocks one item unlike the others: small, round, and transparent. Purchase one and find the occupant. Examine when they're home.",
           "answer": "tiny greenfish",
-          "accept": ["tiny greenfish", "a tiny greenfish"],
+          "accept": [
+            "tiny greenfish",
+            "a tiny greenfish",
+            "tiny bluefish",
+            "a tiny bluefish",
+            "tiny spinefish",
+            "a tiny spinefish"
+          ],
           "hint": "Catherby."
         },
         {
@@ -592,8 +599,8 @@
           "id": "16c",
           "label": "Clue 16c",
           "prompt": "An extremely drunk local in a cold village slurs the same unintelligible word at you, twice, while trying to place the name to the face. Write it down exactly as he mumbles it. In the corner, you see Lexi muttering to herself about ghost orbs and axolotls. You wave, and get on your way. She flips you off and cackles.",
-          "answer": "Whatshyerfayshe",
-          "accept": ["Whatshyerfayshe", "whatshyerfayshe"],
+          "answer": "Whatshyerfashe",
+          "accept": ["Whatshyerfashe", "whatshyerfashe"],
           "hint": "Rellekka."
         }
       ]
@@ -770,7 +777,7 @@
         },
         {
           "speaker": "watson",
-          "text": "Sixty-five. Pick some stuff up and take it away. Seven stools. Blockage. Six books. Four necklace displays. Banana. Twenty-six hundred. Whatshyerfayshe."
+          "text": "Sixty-five. Pick some stuff up and take it away. Seven stools. Blockage. Six books. Four necklace displays. Banana. Twenty-six hundred. Whatshyerfashe."
         },
         {
           "speaker": "stage_direction",
