@@ -245,7 +245,7 @@ _Names that scramble or pun nicely._
   - Notes: the navigator who cannot navigate. you jot down the number of books on his bookshelves, none of which are about navigating
 
 - **Eldgrim** — Rellekka — medium
-  - Answer: `Whatshyerfayshe`
+  - Answer: `Whatshyerfashe`
   - Vibe: drunk as fuck
   - Notes: you take note of the unintelligible he says twice, thinking it's important.
 
