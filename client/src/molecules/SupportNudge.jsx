@@ -14,23 +14,27 @@ import {
 // frequency rules in utils/supportTracking.js.
 //
 // `placement` is the funnel slug shown on the admin Monitoring page.
-// Colors default to the site's dark theme; HUD-styled pages pass their own.
+// Colors default to the site's dark theme; themed pages pass their own.
+// `preview` (admin playgrounds) always shows it and skips the frequency
+// rules, dismiss persistence, and click tracking.
 export default function SupportNudge({
   placement,
   message = 'Was that handy? This site is run by one person, ad-free.',
+  linkText = 'Support it ☕',
   accent = '#f4d35e',
   textColor = 'gray.400',
   borderColor = 'whiteAlpha.200',
   bg = 'whiteAlpha.50',
   fontFamily,
+  preview = false,
   ...rest
 }) {
   // Decided once per mount so the line doesn't flicker or vanish mid-read.
-  const [visible, setVisible] = useState(() => shouldShowSupportNudge());
+  const [visible, setVisible] = useState(() => preview || shouldShowSupportNudge());
   if (!visible) return null;
 
   const dismiss = () => {
-    dismissSupportNudges();
+    if (!preview) dismissSupportNudges();
     setVisible(false);
   };
 
@@ -51,10 +55,12 @@ export default function SupportNudge({
         {message}{' '}
         <Link
           to="/support"
-          onClick={() => trackSupportLink(placement)}
+          onClick={() => {
+            if (!preview) trackSupportLink(placement);
+          }}
           style={{ color: accent, fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: '3px' }}
         >
-          Support it ☕
+          {linkText}
         </Link>
       </Text>
       <IconButton
@@ -63,7 +69,7 @@ export default function SupportNudge({
         size="xs"
         variant="ghost"
         color={textColor}
-        _hover={{ color: 'white', bg: 'whiteAlpha.100' }}
+        _hover={{ color: accent, bg: 'transparent' }}
         onClick={dismiss}
       />
     </Flex>

@@ -15,7 +15,7 @@ import {
 import html2canvas from 'html2canvas';
 import { GET_WHODUNNIT_CAMPAIGN, GET_WHODUNNIT_STORY } from '../../graphql/whodunnitOperations';
 import CasebookReport from '../../organisms/whodunnit/CasebookReport';
-import EgRaffleCallout from '../../organisms/whodunnit/EgRaffleCallout';
+import CaseClosedCallouts from '../../organisms/whodunnit/CaseClosedCallouts';
 import WhodunnitDesk from '../../organisms/whodunnit/WhodunnitDesk';
 import CampaignHeader from '../../organisms/whodunnit/CampaignHeader';
 import EnvelopeReveal from '../../organisms/whodunnit/EnvelopeReveal';
@@ -159,7 +159,7 @@ const WhodunnitSummaryPage = () => {
           <CasebookReport ref={reportRef} story={story} campaign={campaign} />
 
           {/* Outside the report so it isn't captured in shared images. */}
-          <EgRaffleCallout />
+          <CaseClosedCallouts />
 
           <HStack justify="center" pt={4}>
             <RouterLink to="/whodunnit">

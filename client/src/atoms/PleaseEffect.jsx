@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box } from '@chakra-ui/react';
 
-const PleaseEffect = ({ children, direction = 'up' }) => {
+// `color` defaults to yellow for dark backgrounds; pass a darker ink on light
+// surfaces (e.g. the whodunnit paper cards).
+const PleaseEffect = ({ children, direction = 'up', color = 'yellow.300' }) => {
   const [pleases, setPleases] = useState([]);
   const [hovered, setHovered] = useState(false);
   const intervalRef = useRef(null);
@@ -41,7 +43,7 @@ const PleaseEffect = ({ children, direction = 'up' }) => {
           transform="translateX(-50%)"
           fontSize="11px"
           fontWeight="semibold"
-          color="yellow.300"
+          color={color}
           pointerEvents="none"
           userSelect="none"
           animation={`pleaseFloat${direction === 'down' ? 'Down' : 'Up'} 1s ease-out forwards`}
